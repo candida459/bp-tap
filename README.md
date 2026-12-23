@@ -5,7 +5,7 @@ A web page for logging home blood pressure, opened by tapping a card with an NFC
 **Demo with made-up data only. Not a medical device. Do not enter real patient information.**
 All health wording is a **DRAFT that needs clinician review**.
 
-- **Page:** https://candida459.github.io/bp-tap/ (planned address; not live yet)
+- **Page:** https://candida459.github.io/bp-tap/
 - **Documents:** [proposal](docs/proposal.md) · [demo script](docs/demo-script.md) · [QI plan](docs/qi-plan.md) · [REDCap handoff](docs/redcap-handoff.md) · [NFC guide](docs/nfc-guide.md) · [clinical sources](docs/clinical-sources.md)
 - **Printable card:** [card/card.pdf](card/card.pdf)
 
