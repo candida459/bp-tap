@@ -131,3 +131,13 @@ h1,h2,legend,caption{letter-spacing:-.01em}
 @media(min-width:600px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.more{margin-top:0}.cols .avg .num{font-size:min(9vw,5.2rem)}}
 @media(max-width:330px){table{font-size:.95rem}th,td{padding-inline-end:.25rem}td .num{font-size:1.15rem}td .tag{padding-inline:.3rem;gap:.1rem}}
 @media(prefers-reduced-motion:no-preference){#status{transition:padding .15s}}
+
+/* first tap */
+.setup{max-width:34rem;margin-inline:auto}
+.who-field{margin-top:1rem}.who-field label{display:block;font-weight:700;font-size:1.25rem;margin-bottom:.3rem}
+.who-field input{width:100%;min-height:3.6rem;font:500 1.35rem/1.3 var(--body);color:var(--ink);background:var(--pulseBlock);border:3px solid var(--boxLine);border-radius:14px;padding:.4rem .8rem}
+.setup .hint{margin-top:.5rem}
+.agree{display:flex;align-items:center;gap:.9rem;margin-top:1.1rem;min-height:3.6rem;padding:.8rem;background:var(--topBlock);border-radius:14px;font-size:1.25rem;font-weight:600;line-height:1.3;cursor:pointer}
+.agree input{flex:none;width:2.75rem;height:2.75rem;accent-color:var(--action)}
+.ready{display:flex;align-items:center;gap:.6rem;margin:.6rem 0;padding:.8rem;background:var(--good);border-radius:14px;font-weight:600;line-height:1.3}
+[data-screen=setup] .homebtn{visibility:hidden}

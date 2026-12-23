@@ -1,6 +1,6 @@
 # BP Tap (demo)
 
-A web page for logging home blood pressure, opened by tapping a card with an NFC tag. No app, no login.
+A web page for logging home blood pressure, opened by tapping a card with an NFC tag. No app. The first tap shows a one-time setup screen (pretend in this demo); later taps go straight to logging.
 
 **Demo with made-up data only. Not a medical device. Do not enter real patient information.**
 All health wording is a **DRAFT that needs clinician review**.
@@ -23,7 +23,7 @@ If a typo breaks the file, the update is stopped and the old page stays up. If t
 Design changes never change the web address, so the card keeps working.
 
 ## Reset the demo
-Scroll to the bottom of any screen and tap **Reset demo**. The 20 sample readings come back, dated up to yesterday.
+Scroll to the bottom of any screen and tap **Reset demo**. The demo goes back to the first-tap setup, and the 20 sample readings come back, dated up to yesterday.
 
 ## Write the tag
 Follow [the NFC guide, section 5](docs/nfc-guide.md#5-write-test-then-lock). Locking a tag is **permanent**. Do it last, after the design and address are final.

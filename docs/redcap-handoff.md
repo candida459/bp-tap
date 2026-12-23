@@ -11,13 +11,24 @@
 - **Two-week questions** → a scheduled survey with the usability scale
 - **Reset demo** → not carried over
 
-## First tap and later taps (proposed, not built)
-1. **In clinic:** staff add the patient in REDCap. REDCap makes a personal link, and staff write it to that patient's card.
-2. **First tap:** the patient agrees to take part and confirms one or two details, such as birth year.
-3. **Later taps:** the same link opens a new blank reading. Whether it can skip the check each time is a question for the administrator.
-4. **Save:** the reading goes over the internet into that patient's REDCap record, with the time. The care team opens REDCap to see it.
+## First tap and later taps (the demo shows a pretend version)
+**Goal:** the clinician hands over any card from the stack and does nothing else.
 
-The card holds the same link every time. REDCap, not the card, knows whether setup is done.
+1. **Ahead of time:** the project team makes a batch of cards. Each has its own long random code, matched to an empty REDCap record.
+2. **Hand-over:** the clinician gives out any card. No typing.
+3. **First tap:** REDCap sees that the record is empty, so it shows setup: consent, name and date of birth. *Best done before the patient leaves, so problems are caught.*
+4. **Later taps:** REDCap sees that setup is done, so it opens a new blank reading.
+5. **Save:** the reading goes into that record with the time. The care team opens REDCap to see it.
+
+The card holds the same link every time. REDCap, not the card, knows whether setup is done. Patients never need a REDCap account.
+
+**What will still need a person**
+- Matching the name and date of birth to the right chart, and fixing typing mistakes
+- Lost cards, a new phone, or two people swapping cards
+- Patients without a suitable phone
+- Watching for failed sign-ups, and deciding who looks at the readings
+
+**Extra questions for the administrator:** can we create empty records in advance and get each one's link? Can the same link show setup first and the reading form afterward, or does that need an external module?
 
 **Seen in search summaries on 2026-12-23, not opened (UNVERIFIED):** Survey Login can ask for up to three details before a survey opens, but not on a public survey link. A repeating survey can offer a button to add another response, and alerts can send a link to a new entry. **Not confirmed:** that one fixed link can open a new blank entry every day. This is the most important question below (numbers 2 and 5).
 

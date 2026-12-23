@@ -1,8 +1,8 @@
 # Two-minute demo script
 
 **Before you start**
-- Open the page once, scroll to the bottom and tap **Reset demo**. This reloads the 20 made-up readings.
-- Close the page. Unlock the phone and check it has internet.
+- Open the page once, scroll to the bottom and tap **Reset demo**. This reloads the 20 made-up readings and goes back to the first tap.
+- Close the page **without** finishing the setup screen. Unlock the phone and check it has internet.
 - Backup if the tap fails: scan the QR code or open the saved link.
 
 ## The script
@@ -11,13 +11,13 @@
 - *Do:* hold up the card.
 - *Say:* "Many patients know their pressure is high. The hard part is writing it down and bringing it in. This card is meant to remove that step. Everything here is made up."
 
-**0:15 – Tap**
-- *Do:* hold the phone to the card. Tap the notification if one appears.
-- *Say:* "No app and no login. The card opens one page."
+**0:12 – First tap: set up once**
+- *Do:* hold the phone to the card. Tap the notification if one appears. Tick the box, then **Finish setup**.
+- *Say:* "The first tap sets the card up. The patient does this once. The person shown is made up."
 
-**0:25 – Log a reading**
-- *Do:* enter Top number **118**, Bottom number **76**. Skip Pulse. Tap **Save my reading**.
-- *Say:* "Two numbers and one button. Pulse is optional."
+**0:27 – Second tap: log a reading**
+- *Do:* tap the card again. It opens straight to logging. Enter Top number **118**, Bottom number **76**. Tap **Save my reading**.
+- *Say:* "Every later tap comes straight here. No app and no password. Two numbers and one button."
 
 **0:45 – Saved screen**
 - *Do:* pause on the message.
@@ -38,6 +38,9 @@
 **2:00 – Stop.** Afterward, tap **Reset demo**.
 
 ## Likely questions, honest answers
+
+**Does the first-tap setup really work?**
+It is a picture of the plan. It saves no name and signs nobody up. In the real version, each card would have its own code, already waiting in REDCap. The first tap would connect the patient to that code.
 
 **Is it private?**
 The demo has no accounts, and entries stay in this phone's browser. Anyone using this phone could see them. It must not hold real patient information. The real version needs privacy and security review.

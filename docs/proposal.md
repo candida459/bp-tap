@@ -4,7 +4,7 @@
 
 **Problem.** Many patients already know their blood pressure is high. In my experience (an observation, not data), the friction is practical: writing readings down, bringing them in, and asking for refills before running out. Patients often see a different resident each visit, I rarely see the portal used, and phoned refill requests can wait for a resident.
 
-**Idea.** One card with an NFC tag. Tapping it with a phone opens one web page. No app, no login.
+**Idea.** One card with an NFC tag. Tapping it with a phone opens one web page. No app, no password. The first tap sets up the card once.
 
 **How it works**
 1. **Log** a home blood pressure.

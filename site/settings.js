@@ -24,6 +24,7 @@ window.BP_SETTINGS = {
   clinicName: "Your Clinic",
   clinicPhone: "(555) 555-0123",           // made up
   patientName: "Sample patient (not a real person)",
+  pretend: { name: "Sam Sample", birth: "January 1, 1950" },   // shown on the first-tap screen; made up
 
   /* ---- 2. COLORS (hex) ---- */
   colors: {
@@ -95,13 +96,23 @@ window.BP_SETTINGS = {
   text: { en: {
     demoLabel: "Demo: sample data only. Do not enter real patient information.",
     reset: "Reset demo",
-    resetDone: "The demo is back to the start.",
+    resetDone: "The demo is back to the first tap.",
     storageOff: "This phone is not letting the page save. Your readings will stay only until you close this page.",
     back: "Back",
     home: "Home",
     callClinic: "Call the clinic: {phone}",
     afterHours: "No answer? Leave a message with your name, phone number and reading, and ask for a doctor to call you. If you feel very sick, do not wait for a call back. Call 911.",   // DRAFT: confirm how often messages are checked
     homeLabel: "{clinic}, go to home",
+
+    /* First tap: a pretend sign-up. DRAFT: the real consent wording needs privacy and QI/IRB review. */
+    setupTitle: "Welcome! Set up your card",
+    setupBody: "You only do this once.",
+    nameLabel: "Your name", birthLabel: "Your date of birth",
+    setupDemo: "Filled in with a made-up person for this demo.",
+    setupAgree: "I agree to share my readings with my clinic.",
+    setupNeedAgree: "Please check the box to go on.",
+    setupDone: "Finish setup",
+    setupReady: "Your card is ready. From now on, a tap opens this page.",
 
     logTitle: "Log your blood pressure",
     topLabel: "Top number", topHint: "SYS on cuff",

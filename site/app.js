@@ -18,7 +18,7 @@
   /* ---------- storage: falls back to memory if the phone blocks it ---------- */
   let memory = null, storageOk = true;
   const freshState = () => ({
-    v: 1, next: 1, last: null,
+    v: 1, next: 1, last: null, ready: false,   // ready: the first-tap setup is done
     items: S.sampleReadings.map(([ago, time, top, bottom, pulse], i) => ({ id: "s" + i, ago, time, top, bottom, pulse }))
   });
   function load() {
@@ -136,11 +136,27 @@ const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}<
   /* ---------- screens ---------- */
   const draft = { top: "", bottom: "", pulse: "" };
   const screens = {
+    /* the first tap. A pretend sign-up: the boxes are filled in, locked and never saved */
+    setup() {
+      const box = k => `<div class="who-field"><label for="su-${k}">${t(k + "Label")}</label><input id="su-${k}" type="text" readonly value="${esc(S.pretend[k])}" aria-describedby="su-demo"></div>`;
+      return { title: T.setupTitle, html: `<form id="setup" class="setup" novalidate><h1 tabindex="-1">${t("setupTitle")}</h1><p class="body">${t("setupBody")}</p>
+        ${box("name")}${box("birth")}<p class="hint" id="su-demo">${t("setupDemo")}</p>
+        <label class="agree"><input type="checkbox" id="agree" aria-describedby="agree-err"><span>${t("setupAgree")}</span></label><p class="err" id="agree-err" role="alert"></p>
+        <button class="big">${t("setupDone")}</button></form>`,
+        after() {
+          $("agree").onchange = () => { $("agree-err").textContent = ""; $("agree").removeAttribute("aria-invalid"); };
+          $("setup").onsubmit = e => {
+            e.preventDefault();
+            if (!$("agree").checked) { $("agree-err").textContent = T.setupNeedAgree; $("agree").setAttribute("aria-invalid", "true"); $("agree").focus(); return; }
+            load().ready = true; store(); justReady = true; go("");
+          };
+        } };
+    },
     home() {
       const list = readings(), last = list[0];
       const field = (k, max) => `<div class="field f-${k}"><label for="${k}"><b>${t(k + "Label")}</b><small id="${k}-hint">${t(k + "Hint")}</small></label>
         <input id="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="${max ? "done" : "next"}" value="${esc(draft[k])}" aria-describedby="${k}-hint ${k}-err"><p class="err" id="${k}-err"></p></div>`;
-      return { title: T.logTitle, html: `<div class="cols"><form id="log" novalidate><h1 tabindex="-1">${t("logTitle")}</h1>
+      return { title: T.logTitle, html: `<div class="cols"><form id="log" novalidate><h1 tabindex="-1">${t("logTitle")}</h1>${justReady ? `<p class="ready">${icon("ok")}<span>${t("setupReady")}</span></p>` : ""}
         <p class="now" id="now"></p>
         <div class="pad">${field("top")}${field("bottom")}${field("pulse", 1)}</div>
         <div role="alert" id="formErr"></div>
@@ -235,7 +251,7 @@ const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}<
   function settle(box) { const a = box.querySelector(".acts"); if (a) { a.inert = true; setTimeout(() => { a.inert = false; }, 600); } }
   function save(r) {
     const st = load(), id = "u" + st.next++;
-    st.items.push({ id, at: Date.now(), ...r }); st.last = id; store();
+    st.items.push({ id, at: Date.now(), ...r }); st.last = id; store(); justReady = false;
     draft.top = draft.bottom = draft.pulse = "";
     go("saved"); justSaved = true;
   }
@@ -247,7 +263,7 @@ const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}<
     d.onclose = () => (answer === "yes" ? onYes : onNo || (() => {}))();
     d.showModal(); settle(d);
   }
-  let toastTimer, justSaved = false;
+  let toastTimer, justSaved = false, justReady = false;
   function toast(msg) { const s = $("status"); s.textContent = msg; s.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => { s.classList.remove("on"); s.textContent = ""; }, 5000); }
 
   /* ---------- moving between screens ---------- */
@@ -256,7 +272,7 @@ const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}<
   function render(keepPlace) {
     const box = $("ask"); if (box.open) { box.onclose = null; box.close(); }   // browser Back while asking
     keepPlace = keepPlace === true; const y = scrollY;
-    const name = location.hash.slice(1) || "home";
+    const name = !load().ready ? "setup" : location.hash.slice(1).replace("setup", "") || "home";
     const v = (Object.hasOwn(screens, name) && typeof screens[name] === "function" && screens[name]()) || null;
     if (!v) { history.replaceState(null, "", location.pathname + location.search); if (name !== "home") return render(); }
     const main = $("main");
@@ -274,7 +290,7 @@ const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}<
     <header><a class="clinic" href="#" aria-label="${t("homeLabel", { clinic: S.clinicName })}">${esc(S.clinicName)}</a><a class="homebtn" href="#">${icon("home")}${t("home")}</a></header><p id="storageNote" class="warnline" hidden>${t("storageOff")}</p><main id="main"></main>
     <footer><button class="quiet" id="reset">${t("reset")}</button></footer><p id="status" role="status"></p><dialog id="ask" aria-labelledby="askTitle"></dialog>`);
   $("reset").onclick = () => {
-    memory = freshState(); store(); draft.top = draft.bottom = draft.pulse = "";
+    memory = freshState(); store(); justReady = false; draft.top = draft.bottom = draft.pulse = "";
     if (location.hash) location.hash = ""; else render();
     scrollTo(0, 0); toast(T.resetDone);
   };
