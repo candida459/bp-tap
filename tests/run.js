@@ -27,10 +27,10 @@ server.listen(0, async () => {
   /* ---- every range, at its edges ---- */
   const R = [[119, 79, "normal", "good"], [90, 60, "normal", "good"], [120, 79, "elevated", "okay"], [129, 79, "elevated", "okay"], [130, 79, "above", "okay"], [119, 80, "above", "okay"], [139, 89, "above", "okay"],
     [140, 89, "high", "bad"], [139, 90, "high", "bad"], [180, 120, "high", "bad"], [181, 80, "veryHigh", "bad"], [181, 55, "veryHigh", "bad"], [150, 121, "veryHigh", "bad"],
-    [89, 60, "low", "bad"], [110, 59, "low", "okay"], [130, 59, "wide", "okay"], [150, 55, "wide", "bad"]];
+    [89, 60, "low", "bad"], [89, 45, "low", "bad"], [110, 59, "lowBottom", "okay"], [110, 50, "lowBottom", "okay"], [110, 49, "low", "bad"], [150, 45, "wide", "bad"], [130, 59, "wide", "okay"], [150, 55, "wide", "bad"]];
   R.forEach(([a, b, id, tone]) => test(`${a}/${b} is ${id}, ${tone}`, async () => {
     const p = await open(); await type(p, a, b); await p.waitForSelector(`.m-${id}.tone-${tone}`);
-    const s = await main(p); assert(s.includes("Normal range") && s.includes(`${a}/${b}`));
+    const s = await main(p); assert(!/[{}]|undefined/.test(s)); if (["high", "veryHigh", "low", "wide"].includes(id)) assert(/911/.test(s) && /Call the clinic: \(555\)/.test(s)); assert(s.includes("Normal range") && s.includes(`${a}/${b}`));
     assert(!/(change|stop|skip|increase|take more|take less).{0,20}(medicine|medication|dose|pill)/i.test(s));
     if (id === "veryHigh") {
       assert(s.includes("Call 911 now")); assert(s.indexOf("Call 911 now") < s.indexOf("check again. If"));
@@ -49,7 +49,23 @@ server.listen(0, async () => {
     await p.click("dialog .second"); await p.waitForSelector("dialog", { state: "hidden" }); assert.equal(await p.inputValue("#top"), "260");
     await p.click("#log .big"); await p.click("dialog .big"); await p.waitForSelector(".m-veryHigh");
   });
-  test("extreme low and odd pulse ask, then save", async () => { const p = await open(); await type(p, 70, 40); await p.click("dialog .big"); await p.waitForSelector(".m-low"); await p.click(".homebtn"); await type(p, 120, 70, 180); assert(/Pulse 180/.test(await p.innerText("dialog"))); await p.click("dialog .big"); await p.waitForSelector(".m-elevated"); });
+  test("extreme low and odd pulse ask, then save", async () => { const p = await open(); await type(p, 70, 40); await p.click("dialog .big"); await p.waitForSelector(".m-low"); await p.click(".homebtn"); await type(p, 120, 70, 180); assert(/Pulse 180/.test(await p.innerText("dialog"))); await p.click("dialog .big"); await p.waitForSelector(".m-pulse"); });
+
+  test("odd pulse is never shown as good, and is flagged", async () => { for (const pulse of [35, 180]) { const p = await open(); await type(p, 118, 76, pulse); await p.click("dialog .big"); await p.waitForSelector(".m-pulse.tone-bad"); const s = await main(p); assert(!/healthy|Nice work/.test(s) && s.includes(`pulse of ${pulse}`)); await p.click('.msg [href="#readings"]'); await p.waitForSelector(".flags"); assert((await p.innerText(".flags")).includes("Pulse " + pulse)); await p.context().close(); }
+    const p = await open(); await type(p, 190, 100, 180); await p.click("dialog .big"); await p.waitForSelector(".m-veryHigh"); assert(/Call 911 now[^]*pulse of 180/.test(await main(p))); });
+  test("two open tabs keep both readings", async () => {
+    const a = await open(), b = await a.context().newPage(); await b.goto(URL); await type(b, 121, 71); await b.waitForSelector(".msg"); await a.waitForFunction(() => /121\/71/.test(document.querySelector("#last").textContent));
+    await type(a, 133, 77); await a.click('.msg [href="#readings"]'); await a.waitForSelector(".list"); const s = await a.innerText(".list"); assert(s.includes("121/71") && s.includes("133/77"));
+  });
+  test("double tap on Save still shows the result", async () => { for (const w of [344, 390, 412]) { const p = await open([w, 844]); await p.fill("#top", "118"); await p.fill("#bottom", "76"); const q = await p.locator("#log .big").boundingBox(), x = q.x + q.width / 2, y = q.y + q.height / 2; await p.mouse.click(x, y); await p.waitForTimeout(150); await p.mouse.click(x, y); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => location.hash), "#saved"); await p.context().close(); } });
+  test("browser Back closes the question box", async () => { const p = await open(); await p.click('a[href="#readings"]'); await p.click(".homebtn"); await type(p, 230, 130); await p.waitForSelector("dialog[open]"); await p.goBack(); await p.waitForSelector(".v-readings"); assert(!await p.locator("dialog[open]").count()); });
+  test("many flags: very high first, list and chart stay short", async () => {
+    const p = await open(); await p.evaluate(() => { const s = JSON.parse(localStorage["bp-tap-demo"]); s.items = s.items.map((r, i) => i === 9 ? r : { ...r, top: 85, bottom: 48 }); localStorage["bp-tap-demo"] = JSON.stringify(s); }); await p.click('a[href="#readings"]'); await p.waitForSelector(".flags");
+    assert.equal(await p.locator(".flags li").count(), 4); assert(/184\/104/.test(await p.innerText(".flags li"))); assert(/And 16 more/.test(await p.innerText(".flags"))); assert(await p.locator(".barflag").count() <= 3);
+  });
+  test("deleting from the list keeps your place", async () => { const p = await open(); await p.evaluate(() => location.hash = "readings"); await p.waitForSelector(".list li"); await p.locator(".list [data-del]").nth(14).click(); const y = await p.evaluate(() => scrollY); await p.click("dialog .big"); await p.waitForFunction(() => document.querySelectorAll(".list li").length === 19); assert(Math.abs(await p.evaluate(() => scrollY) - y) < 100); assert(await p.evaluate(() => document.activeElement.matches("[data-del]"))); });
+  test("changing a limit changes the words too", async () => { const p = await open(undefined, () => { let v; Object.defineProperty(window, "BP_SETTINGS", { get: () => v, set(x) { x.limits.goal.top = 135; v = x; } }); }); await type(p, 137, 70); await p.waitForSelector(".m-above"); assert(/below 135 over 80/.test(await main(p))); });
+  test("a broken settings file says so instead of a blank page", async () => { const c = await browser.newContext(), p = await c.newPage(); await p.route("**/settings.js", x => x.fulfill({ contentType: "text/javascript", body: "window.BP_SETTINGS = { oops" })); await p.goto(URL); assert(/could not load/.test(await p.innerText("body"))); });
 
   /* ---- history, delete, doctor view ---- */
   test("20 sample readings, newest is yesterday, one is flagged", async () => { const p = await open(); assert(/Last one: 135\/82, Yesterday/.test(await main(p))); await p.click('a[href="#readings"]'); await p.waitForSelector(".list li"); assert.equal(await p.locator(".list li").count(), 20); assert.equal(await p.locator(".flags li").count(), 1); assert.equal(await p.locator(".bar").count(), 20); });

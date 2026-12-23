@@ -18,6 +18,8 @@ On a phone or computer:
 3. Change only the text between the quote marks.
 4. Tap **Commit changes**. The page updates in a few minutes.
 
+If a typo breaks the file, the update is stopped and the old page stays up. If the page ever says it could not load, undo your last change.
+
 Design changes never change the web address, so the card keeps working.
 
 ## Reset the demo

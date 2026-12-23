@@ -39,6 +39,6 @@
 1. Your agreement to develop this as a QI project, with you as faculty sponsor.
 2. Support for the QI/IRB determination request.
 3. An introduction to the nursing lead and the REDCap administrator.
-4. Your view on one question: who, if anyone, should review very high readings, and how soon?
+4. Your view on one question: who reviews very high readings, how soon, and who answers calls after hours?
 
 *Details: [QI plan](qi-plan.md) · [REDCap handoff](redcap-handoff.md) · [Clinical sources](clinical-sources.md)*

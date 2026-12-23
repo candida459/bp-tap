@@ -57,6 +57,7 @@ form>.big{margin-top:1rem}
 .urgent h2{font-size:1.5rem}.urgent li{padding-inline-start:1.2em;position:relative;font-weight:600;margin-top:.3rem}
 .urgent li::before{content:"";position:absolute;inset-inline-start:.15em;top:.5em;width:.5em;height:.5em;background:currentColor}
 .urgent p{margin-top:.7rem}
+.note{font-weight:700;border:3px solid var(--alert);border-radius:var(--r);padding:.7rem 1rem;margin-top:.9rem}.call{margin-top:1.1rem}.after{margin-top:.4rem}
 .calm{border:3px solid currentColor;border-radius:var(--r);padding:.9rem 1.1rem;margin-top:.9rem}
 .msg{max-width:40rem}
 /* very high: the emergency box comes straight after a compact number */
@@ -71,6 +72,7 @@ form>.big{margin-top:1rem}
 .flags li{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1rem;margin-top:.6rem}.flags .num{font-size:2.1rem}
 .noflags{margin:1rem 0;display:flex;gap:.4rem;align-items:center}
 .tag{display:inline-flex;align-items:center;gap:.25rem;background:var(--alert);color:#fff;font-weight:700;font-size:1rem;line-height:1.2;padding:.15rem .5rem;border-radius:6px;max-width:100%}
+.tag+.tag{margin-inline-start:.3rem}.flags>p{margin-top:.6rem;font-weight:600}
 .tag.low{background:var(--lowTag)}
 .chart{background:var(--card);color:var(--ink);border-radius:var(--r);padding:.9rem;margin:1.1rem 0}
 .chart svg{display:block}.key{display:flex;flex-wrap:wrap;gap:0 1rem;font-size:1rem}.key span{display:inline-flex;align-items:center;gap:.35rem}.key svg{fill:var(--mark)}

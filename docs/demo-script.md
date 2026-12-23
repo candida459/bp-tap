@@ -21,10 +21,10 @@
 
 **0:45 – Saved screen**
 - *Do:* pause on the message.
-- *Say:* "Green, yellow or red, with the normal range and a plain message. A very high reading would show safety steps instead. Nobody is watching readings live, and the real version must say that clearly."
+- *Say:* "Green, yellow or red, with the normal range. A very high reading shows 911 advice first. Nobody watches readings live, and the page says so."
 
 **0:55 – Show my doctor**
-- *Do:* tap **My readings**, then **Show my doctor**.
+- *Do:* tap **My readings**, then **Show my doctor**. Scroll down a little to the chart.
 - *Say:* "Whichever resident is in the room sees the average, the count, the dates and a chart. This very high reading is flagged so it isn't lost in the average."
 
 **1:20 – Refill**
@@ -44,6 +44,9 @@ The demo has no accounts, and entries stay in this phone's browser. Anyone using
 
 **Who watches for a high reading?**
 Nobody, in real time. The page tells the patient what to do. Before a pilot, we must decide whether anyone reviews readings later, who that is, and how quickly.
+
+**What if a patient has a very high reading at night?**
+The page tells them when to call 911, and when to call the clinic. What happens after hours is a placeholder for now. The clinic must decide that before any patient uses this.
 
 **Is email safe for refill requests?**
 Not automatically. Ordinary email can carry private health information, so privacy staff must approve it or choose another route. The email also shows the patient's own address, and someone must own that inbox.

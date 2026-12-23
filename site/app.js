@@ -9,7 +9,10 @@
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-  const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+  const { limits: Q, usual: U } = S;
+  const facts = { phone: S.clinicPhone, goalTop: Q.goal.top, goalBottom: Q.goal.bottom, maxTop: Q.veryHigh.top, maxBottom: Q.veryHigh.bottom,
+    lowTop: Q.low.top, lowBottom: Q.low.bottom, normalTopMax: Q.elevated.top - 1, normalBottomMax: Q.goal.bottom - 1, pulseMin: U.pulse[0], pulseMax: U.pulse[1] };
+  const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? facts[k] ?? "");
   const t = (k, v) => esc(fill(T[k], v));
 
   /* ---------- storage: falls back to memory if the phone blocks it ---------- */
@@ -19,14 +22,15 @@
     items: S.sampleReadings.map(([ago, time, top, bottom, pulse], i) => ({ id: "s" + i, ago, time, top, bottom, pulse }))
   });
   function load() {
-    if (memory) return memory;
+    // read again every time: another tab may have saved since
+    if (memory && !storageOk) return memory;
+    memory = null;
     try {
       const raw = localStorage.getItem(S.storageKey);
       const got = raw && JSON.parse(raw);
       if (got && got.v === 1 && Array.isArray(got.items)) memory = got;
     } catch { /* unreadable or blocked: start fresh */ }
-    memory ||= freshState();
-    store();
+    if (!memory) { memory = freshState(); store(); }
     return memory;
   }
   function store() {
@@ -43,7 +47,8 @@
   const readings = () => load().items.map(r => ({ ...r, date: when(r) }))
     .sort((a, b) => b.date - a.date).slice(0, S.howManyToShow);
   const rangeOf = r => S.ranges.find(x => x.when(r));
-  const flagged = r => rangeOf(r).flag;
+  const pulseOdd = r => !!r.pulse && (r.pulse < U.pulse[0] || r.pulse > U.pulse[1]);
+  const flagged = r => rangeOf(r).flag || (pulseOdd(r) ? "pulse" : "");
   const bp = r => r.top + "/" + r.bottom;
 
   const fmt = o => new Intl.DateTimeFormat(S.language, o);
@@ -67,9 +72,11 @@
     up: '<path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/>'
   };
   const icon = (n, c = "") => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
-  const rangeIcon = { veryHigh: "warn", low: "low", wide: "info", high: "up", above: "up", elevated: "info", normal: "ok" };
+  const rangeIcon = { veryHigh: "warn", low: "low", wide: "info", lowBottom: "low", pulse: "warn", high: "up", above: "up", elevated: "info", normal: "ok" };
   const num = r => `<bdi class="num" dir="ltr">${r.top}<i>/</i>${r.bottom}</bdi>`;
-  const flagTag = r => { const f = flagged(r); return f ? `<span class="tag ${f}">${icon(f === "high" ? "warn" : "low")}${t(f === "high" ? "flagHigh" : "flagLow")}</span>` : ""; };
+const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}</span>`;
+  const flagTag = r => { const f = rangeOf(r).flag; return (f === "high" ? tag("high", "warn", t("flagHigh")) : f ? tag("low", "low", t("flagLow")) : "") + (pulseOdd(r) ? tag("low", "warn", t("flagPulse", { n: r.pulse })) : ""); };
+  const callBlock = () => `<a class="second call" href="tel:${S.clinicPhone.replace(/[^\d+]/g, "")}">${t("callClinic")}</a><p class="after">${t("afterHours")}</p>`;
   const backBar = to => `<a class="back" href="#${to}">${icon("back", "flip")}${t("back")}</a>`;
   /* the draft opens in the patient's own email app; this page sends nothing */
   const mailLink = () => `mailto:${S.refillAddress}?subject=${encodeURIComponent(T.refillEmail.subject)}&body=${encodeURIComponent(T.refillEmail.body.replace(/\n/g, "\r\n"))}`;
@@ -86,17 +93,21 @@
     const step = n > 1 ? X(1) - X(0) : 40, w = Math.min(9, step * .5);
     const goal = v => `<line class="goal" x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}"/>`;
     const goalText = v => `<text class="goaltext" x="0" y="${Y(v) + 5}">${v}</text>`;
+    // label only the most extreme flagged bars, and only where the words have room
+    const rank = r => flagged(r) === "high" ? 1000 + r.top : 500 - r.top, named = [];
+    list.map((r, i) => ({ r, i })).filter(x => ["high", "low"].includes(flagged(x.r))).sort((a, b) => rank(b.r) - rank(a.r))
+      .forEach(x => { if (named.length < 3 && named.every(j => Math.abs(X(j) - X(x.i)) > 85)) named.push(x.i); });
     const bar = (r, i) => {
       const f = flagged(r), x = X(i);
       return `<g class="bar ${f || ""}"><line x1="${x}" x2="${x}" y1="${Y(r.top)}" y2="${Y(r.bottom)}" stroke-width="${w * .45}"/>
         <circle cx="${x}" cy="${Y(r.top)}" r="${w / 2 + .6}"/><rect x="${x - w / 2}" y="${Y(r.bottom) - w / 2}" width="${w}" height="${w}"/>
-        ${f ? `<text class="barflag" text-anchor="${i < 2 ? "start" : i > n - 3 ? "end" : "middle"}" x="${x}" y="${f === "low" ? Y(r.bottom) + 20 : Y(r.top) - 11}">! ${bp(r)}</text>` : ""}
+        ${named.includes(i) ? `<text class="barflag" text-anchor="${i < 2 ? "start" : i > n - 3 ? "end" : "middle"}" x="${x}" y="${f === "low" ? Y(r.bottom) + 20 : Y(r.top) - 11}">! ${bp(r)}</text>` : ""}
         <rect class="hit" data-i="${i}" x="${x - step / 2}" y="0" width="${step}" height="${H}"/></g>`;
     };
     const dates = n > 1 ? [[0, "start"], [n - 1, "end"]] : [[0, "middle"]];
     host.innerHTML = `<svg dir="ltr" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("chartAlt", { n })}">
-      ${goal(S.goal.top)}${goal(S.goal.bottom)}${list.map(bar).join("")}
-      ${goalText(S.goal.top)}${goalText(S.goal.bottom)}
+      ${goal(Q.goal.top)}${goal(Q.goal.bottom)}${list.map(bar).join("")}
+      ${goalText(Q.goal.top)}${goalText(Q.goal.bottom)}
       ${dates.map(([i, a]) => `<text class="axis" text-anchor="${a}" x="${a === "start" ? x0 : a === "end" ? x1 : X(i)}" y="${H - 6}">${fDay.format(list[i].date)}</text>`).join("")}</svg>`;
     host.onclick = host.onpointermove = e => {
       const i = e.target.dataset?.i; if (i == null) return;
@@ -106,13 +117,14 @@
     };
   }
   const chartBlock = () => `<figure class="chart"><figcaption><b>${t("chartTitle")}</b>
-    <span class="key"><span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5"/></svg>${t("chartKeyTop")}</span><span><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10"/></svg>${t("chartKeyBottom")}</span><span>${t("chartGoal", S.goal)}</span></span></figcaption>
+    <span class="key"><span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5"/></svg>${t("chartKeyTop")}</span><span><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10"/></svg>${t("chartKeyBottom")}</span><span>${t("chartGoal", Q.goal)}</span></span></figcaption>
     <div id="chart"></div><p class="say" id="chartSay">${t("chartHint")}</p></figure>`;
 
   const flagsBlock = list => {
-    const f = list.filter(flagged);
-    return f.length ? `<section class="flags"><h2>${icon("warn")}${t("flagTitle")}</h2><ul>${f.map(r =>
-      `<li>${num(r)}<span>${flagTag(r)} ${esc(dayName(r.date))}, ${esc(fTime.format(r.date))}</span></li>`).join("")}</ul></section>`
+    const order = { high: 0, low: 1, pulse: 2 }, f = list.filter(flagged).sort((a, b) => order[flagged(a)] - order[flagged(b)]), more = f.length - 4;
+    const shown = more > 0 ? f.slice(0, 4) : f;
+    return f.length ? `<section class="flags"><h2>${icon("warn")}${t("flagTitle")}</h2><ul>${shown.map(r =>
+      `<li>${num(r)}<span>${flagTag(r)} ${esc(dayName(r.date))}, ${esc(fTime.format(r.date))}</span></li>`).join("")}</ul>${more > 0 ? `<p>${t("flagMore", { n: more })}</p>` : ""}</section>`
       : `<p class="noflags">${icon("ok")}${t("noFlags")}</p>`;
   };
   const summary = list => {
@@ -133,7 +145,7 @@
         <div class="pad">${field("top")}${field("bottom")}${field("pulse", 1)}</div>
         <div role="alert" id="formErr"></div>
         <button class="big">${t("save")}</button></form>
-        <nav class="more"><a class="row" href="#readings"><span><b>${t("seeReadings")}</b><small>${last ? t("lastReading", { bp: bp(last), day: dayName(last.date) }) : t("noReadings")}</small></span>${icon("go", "flip")}</a>
+        <nav class="more"><a class="row" href="#readings"><span><b>${t("seeReadings")}</b><small id="last">${last ? t("lastReading", { bp: bp(last), day: dayName(last.date) }) : t("noReadings")}</small></span>${icon("go", "flip")}</a>
         <a class="row refill" data-mail href="${esc(mailLink())}"><span><b>${t("needRefill")}</b><small>${t("refillHint")}</small></span>${icon("go", "flip")}</a></nav></div>`,
         after() {
           const tick = () => { const n = $("now"); if (n) n.textContent = `${T.today}, ${fDay.format(new Date())}, ${fTime.format(new Date())}`; };
@@ -148,15 +160,18 @@
     saved() {
       const st = load(), r = st.items.find(x => x.id === st.last);
       if (!r) return null;
-      const id = rangeOf(r).id, m = T.messages[id];
+      const g = rangeOf(r), odd = pulseOdd(r), own = T.messages[g.id], strong = !!own.emergency;
+      // an unusual pulse is never shown as a good result; very high and low pressure advice still comes first
+      const id = odd && !strong ? "pulse" : g.id, m = T.messages[id], tone = odd ? "bad" : g.tone;
+      const extra = [m.body, odd && (strong ? T.messages.pulse.body : g.id !== "normal" && own.body)].filter(Boolean);
       // emergency advice always comes before the normal range
       const normal = `<p class="normal"><b>${t("normalRange")}</b><span>${t("normalTop")}</span><span>${t("normalBottom")}</span></p>`;
-      return { title: T.savedTitle, html: `<div class="msg m-${id} tone-${rangeOf(r).tone}"><h1 tabindex="-1" class="savedline">${icon("ok")}${t("savedTitle")}</h1>
+      return { title: T.savedTitle, html: `<div class="msg m-${id} tone-${tone}"><h1 tabindex="-1" class="savedline">${icon("ok")}${t("savedTitle")}</h1>
         <div class="result"><p class="big-num">${num(r)}</p><p class="lab">${icon(rangeIcon[id])}${esc(m.label)}</p>
         <p class="meta">${esc(dayName(when(r)))}, ${esc(fTime.format(when(r)))}${r.pulse ? ". " + t("pulseIs", { n: r.pulse }) : ""}</p>${m.emergency ? "" : normal}</div>
-        ${emergency(m)}${m.calm ? `<section class="calm"><h2>${esc(m.calmTitle)}</h2><p>${esc(m.calm)}</p></section>` : ""}
-        ${m.body ? `<p class="body">${esc(m.body)}</p>` : ""}${m.emergency ? normal : ""}
-        <div class="acts">${id === "veryHigh" || id === "low" ? `<a class="big" href="#">${t("logSecond")}</a><a class="second" href="#readings">${t("seeReadings")}</a>` : `<a class="big" href="#readings">${t("seeReadings")}</a><a class="second" href="#">${t("logSecond")}</a>`}
+        ${m.note ? `<p class="note">${esc(m.note)}</p>` : ""}${emergency(m)}${m.calm ? `<section class="calm"><h2>${esc(m.calmTitle)}</h2><p>${esc(fill(m.calm))}</p></section>` : ""}
+        ${extra.map(x => `<p class="body">${esc(fill(x, { pulse: r.pulse }))}</p>`).join("")}${m.call ? callBlock() : ""}${m.emergency ? normal : ""}
+        <div class="acts">${m.emergency ? `<a class="big" href="#">${t("logSecond")}</a><a class="second" href="#readings">${t("seeReadings")}</a>` : `<a class="big" href="#readings">${t("seeReadings")}</a><a class="second" href="#">${t("logSecond")}</a>`}
         <button class="quiet" data-del="${esc(r.id)}">${t("deleteThis")}</button></div></div>` };
     },
     readings() {
@@ -170,7 +185,7 @@
     doctor() {
       const list = readings();
       if (!list.length) return null;
-      const over = list.filter(r => r.top >= S.goal.top || r.bottom >= S.goal.bottom).length;
+      const over = list.filter(r => r.top >= Q.goal.top || r.bottom >= Q.goal.bottom).length;
       return { title: T.doctorTitle, html: `${backBar("readings")}<div class="doc"><h1 tabindex="-1">${t("doctorTitle")}</h1><p class="who">${esc(S.patientName)}. ${t("doctorNote")}</p>
         <div class="cols"><div>${summary(list)}${flagsBlock(list)}<p class="over">${t("aboveGoal", { n: over, total: list.length })}</p>${chartBlock()}</div>
         <div class="scroll" tabindex="0" role="region" aria-label="${t("listTitle")}"><table><caption>${t("listTitle")}</caption><thead><tr>${["colDate", "colTime", "colBp", "colPulse"].map(k => `<th scope="col">${t(k)}</th>`).join("")}</tr></thead>
@@ -184,7 +199,7 @@
         <p class="goes">${t("inboxGoes")}</p>
         <a class="big" data-mail href="${esc(mailLink())}">${t("refillAgain")}</a>
         <section class="calm"><h2>${t("refillNoOpen")}</h2><p>${t("refillNoOpenBody")}</p><button class="second" id="copy">${t("refillCopy")}</button></section>
-        <p class="warnline">${icon("info")}<span>${t("refillOut")}</span></p>`,
+        <p class="warnline">${icon("info")}<span>${t("refillOut")}</span></p>${callBlock()}`,
         after() {
           $("copy").onclick = async () => {
             let ok = false;
@@ -214,13 +229,15 @@
     if (!odd.length) return save(r);
     const m = T.messages[rangeOf(r).id];
     ask({ title: T.rightTitle, body: `<p class="big-num">${num(r)}</p>${odd.includes("pulse") ? `<p><b>${t("pulseIs", { n: r.pulse })}</b></p>` : ""}<p>${t("rightBody")}</p>${emergency(m)}`,
-      yes: T.rightYes, no: T.rightNo }, () => save(r), () => $(odd[0]).focus());
+      yes: T.rightYes, no: T.rightNo }, () => save(r), () => $(odd[0])?.focus());
   }
+  /* a quick second tap must not press a button that just appeared under the finger */
+  function settle(box) { const a = box.querySelector(".acts"); if (a) { a.inert = true; setTimeout(() => { a.inert = false; }, 600); } }
   function save(r) {
     const st = load(), id = "u" + st.next++;
     st.items.push({ id, at: Date.now(), ...r }); st.last = id; store();
     draft.top = draft.bottom = draft.pulse = "";
-    go("saved");
+    go("saved"); justSaved = true;
   }
   function ask({ title, body, yes, no }, onYes, onNo) {
     const d = $("ask");
@@ -228,15 +245,17 @@
     let answer = "no";
     d.onclick = e => { const b = e.target.closest("button"); if (b) { answer = b.value; d.close(); } };
     d.onclose = () => (answer === "yes" ? onYes : onNo || (() => {}))();
-    d.showModal();
+    d.showModal(); settle(d);
   }
-  let toastTimer;
+  let toastTimer, justSaved = false;
   function toast(msg) { const s = $("status"); s.textContent = msg; s.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => { s.classList.remove("on"); s.textContent = ""; }, 5000); }
 
   /* ---------- moving between screens ---------- */
   const go = name => { if (location.hash.slice(1) === name) render(); else location.hash = name; };
   let first = true;
-  function render() {
+  function render(keepPlace) {
+    const box = $("ask"); if (box.open) { box.onclose = null; box.close(); }   // browser Back while asking
+    keepPlace = keepPlace === true; const y = scrollY;
     const name = location.hash.slice(1) || "home";
     const v = (Object.hasOwn(screens, name) && typeof screens[name] === "function" && screens[name]()) || null;
     if (!v) { history.replaceState(null, "", location.pathname + location.search); if (name !== "home") return render(); }
@@ -246,7 +265,8 @@
     $("storageNote").hidden = storageOk;
     v.after?.();
     if ($("chart")) chart($("chart"));
-    if (!first) { scrollTo(0, 0); main.querySelector("h1")?.focus({ preventScroll: true }); }
+    if (justSaved && name === "saved") { settle(main); justSaved = false; }
+    if (keepPlace) scrollTo(0, y); else if (!first) { scrollTo(0, 0); main.querySelector("h1")?.focus({ preventScroll: true }); }
     first = false;
   }
 
@@ -262,14 +282,22 @@
     const b = e.target.closest("[data-del]"); if (!b) return;
     const r = load().items.find(x => x.id === b.dataset.del);
     ask({ title: T.delTitle, body: `<p class="big-num">${num(r)}</p><p>${esc(dayName(when(r)))}, ${esc(fTime.format(when(r)))}</p>`, yes: T.delYes, no: T.delNo }, () => {
+      const i = [...document.querySelectorAll(".list [data-del]")].indexOf(b);
       const st = load(); st.items = st.items.filter(x => x.id !== r.id); if (st.last === r.id) st.last = null; store();
-      if (location.hash === "#saved") go(""); else render();
+      if (location.hash === "#saved") go(""); else { render(true); const all = document.querySelectorAll(".list [data-del]"); (all[Math.min(i, all.length - 1)] || document.querySelector("h1")).focus({ preventScroll: true }); }
       toast(T.deleted);
     }, () => b.focus());
   });
   /* tapping the refill button opens the email, and leaves the help screen behind it */
   document.addEventListener("click", e => { if (e.target.closest("[data-mail]") && location.hash !== "#refill") setTimeout(() => go("refill"), 400); });
-  addEventListener("hashchange", render);
+  addEventListener("hashchange", () => render());
+  /* another tab saved something, or the page was left open: show the newest without disturbing typing */
+  function refresh() {
+    if (document.visibilityState !== "visible" || $("ask").open) return;
+    if (document.body.dataset.screen === "home") { const last = readings()[0], el = $("last"); if (el && last) el.textContent = fill(T.lastReading, { bp: bp(last), day: dayName(last.date) }); }
+    else render(true);
+  }
+  addEventListener("storage", refresh); addEventListener("pageshow", e => { if (e.persisted) refresh(); }); document.addEventListener("visibilitychange", refresh);
   let w = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== w && $("chart")) { w = innerWidth; chart($("chart")); } });
   load(); render();

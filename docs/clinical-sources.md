@@ -7,7 +7,7 @@
 - **UNVERIFIED:** the page would not open from this session. I saw only a search engine's summary, so the text is a paraphrase, not a quote. Open the link before relying on it.
 
 ## Which guideline
-The [2025 AHA/ACC guideline](https://doi.org/10.1161/CIR.0000000000001356) replaced the 2017 version. **READ: abstract only.** PubMed lists several corrections, the latest found dated June 2026; I have not read them. I found no newer full AHA/ACC guideline.
+The [2025 AHA/ACC guideline](https://doi.org/10.1161/CIR.0000000000001356) replaced the 2017 version. **READ: abstract only.** PubMed lists several corrections, the latest from mid-2026; I have not read them. I found no newer full AHA/ACC guideline.
 
 The numbers below come from a [2026 review of that guideline](https://doi.org/10.1007/s11886-026-02413-0). **READ in full.** Check them against the guideline itself.
 
@@ -50,12 +50,15 @@ Goals are individual. Whether the guideline sets a separate goal for *home* aver
 ## How the page uses these ranges
 *Design choices, not guideline text. DRAFT: needs clinician review.*
 - **Green:** top 90–119 and bottom 60–79. The page calls this "Normal range."
-- **Yellow:** top 120–139 or bottom 80–89; or bottom below 60 with top 90–139.
-- **Red:** top 140 or higher or bottom 90 or higher; or top below 90. Very high readings also show the 911 box.
+- **Yellow:** top 120–139 or bottom 80–89; or bottom 50–59 with top 90–139.
+- **Red:** top 140 or higher or bottom 90 or higher; or top below 90; or bottom below 50. Very high readings show the 911 box.
+- **Flagged on the doctor view:** very high; top below 90 or bottom below 50; pulse below 40 or above 150.
+- **The bottom-below-50 cutoff is ours.** A bottom number of 50–59 gets a gentle note instead of a warning, so that common, mild readings do not bury serious ones.
+- **The pulse limits (40 and 150) and pulse advice are ours.**
 - A color always comes with a word and a symbol.
 - The page colors one reading, but the guideline ranges describe an average. That is why the messages say one reading is not the whole story.
 - **Added by us:** confusion and a very bad headache in the very-high list, and most of the 911 list for low readings (fainting, confusion, cold sweaty skin, chest pain or trouble breathing). A clinician should confirm or remove these.
-- **Also ours:** the advice to rest and check again later today after a high reading.
+- **Also ours:** the 911 line on high readings that are not "very high", the advice to rest and check again later today, and the after-hours line.
 
 ## Measuring at home
 **UNVERIFIED** ([AHA page](https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home))

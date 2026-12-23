@@ -5,10 +5,24 @@
    ALL HEALTH WORDING AND RANGES: DRAFT, needs clinician review.
    Sources are listed in docs/clinical-sources.md.
    ============================================================ */
+
+/* ---- THE NUMBERS ----
+   Change a limit here and the colors, the chart and the words all follow. */
+const LIMITS = {
+  veryHigh:  { top: 180, bottom: 120 },   // ABOVE either one: 911 box
+  high:      { top: 140, bottom: 90 },    // at or above either one: red
+  goal:      { top: 130, bottom: 80 },    // at or above either one: yellow. Dashed lines on the chart
+  elevated:  { top: 120 },                // at or above: yellow
+  low:       { top: 90, bottom: 60 },     // below either one is not normal
+  veryLow:   { bottom: 50 }               // below this (or top below 90): low-reading advice and a flag
+};
+
 window.BP_SETTINGS = {
+  limits: LIMITS,
 
   /* ---- 1. NAMES ---- */
   clinicName: "Your Clinic",
+  clinicPhone: "(555) 555-0123",           // made up
   patientName: "Sample patient (not a real person)",
 
   /* ---- 2. COLORS (hex) ---- */
@@ -30,22 +44,24 @@ window.BP_SETTINGS = {
      Checked from top to bottom; the first one that fits is used.
      "tone" is the color behind the result: good, okay or bad.
      "flag" readings are always called out on the doctor view.      */
-  goal: { top: 130, bottom: 80 },          // drawn on the chart as "below 130 / below 80"
   ranges: [
-    { id: "veryHigh", tone: "bad",  flag: "high", when: r => r.top > 180 || r.bottom > 120 },
-    { id: "wide",     tone: "bad",  flag: "low",  when: r => r.top >= 140 && r.bottom < 60 },
-    { id: "wide",     tone: "okay", flag: "low",  when: r => r.top >= 130 && r.bottom < 60 },
-    { id: "low",      tone: "bad",  flag: "low",  when: r => r.top < 90 },
-    { id: "low",      tone: "okay", flag: "low",  when: r => r.bottom < 60 },
-    { id: "high",     tone: "bad",  when: r => r.top >= 140 || r.bottom >= 90 },
-    { id: "above",    tone: "okay", when: r => r.top >= 130 || r.bottom >= 80 },
-    { id: "elevated", tone: "okay", when: r => r.top >= 120 },
-    { id: "normal",   tone: "good", when: r => true }
+    { id: "veryHigh",  tone: "bad",  flag: "high", when: r => r.top > LIMITS.veryHigh.top || r.bottom > LIMITS.veryHigh.bottom },
+    { id: "low",       tone: "bad",  flag: "low",  when: r => r.top < LIMITS.low.top },
+    { id: "wide",      tone: "bad",  flag: "low",  when: r => r.top >= LIMITS.goal.top && r.bottom < LIMITS.veryLow.bottom },
+    { id: "wide",      tone: "bad",  when: r => r.top >= LIMITS.high.top && r.bottom < LIMITS.low.bottom },
+    { id: "wide",      tone: "okay", when: r => r.top >= LIMITS.goal.top && r.bottom < LIMITS.low.bottom },
+    { id: "low",       tone: "bad",  flag: "low",  when: r => r.bottom < LIMITS.veryLow.bottom },
+    { id: "lowBottom", tone: "okay", when: r => r.bottom < LIMITS.low.bottom },
+    { id: "high",      tone: "bad",  when: r => r.top >= LIMITS.high.top || r.bottom >= LIMITS.high.bottom },
+    { id: "above",     tone: "okay", when: r => r.top >= LIMITS.goal.top || r.bottom >= LIMITS.goal.bottom },
+    { id: "elevated",  tone: "okay", when: r => r.top >= LIMITS.elevated.top },
+    { id: "normal",    tone: "good", when: r => true }
   ],
 
   /* ---- 5. TYPO CHECKS ----
      Outside "possible": a home cuff would not show this, so ask to retype.
-     Outside "usual":    ask "Is this right?" and allow saving.             */
+     Outside "usual":    ask "Is this right?" and allow saving.
+     A pulse outside "usual" also shows the pulse advice and is flagged.    */
   possible: { top: [40, 300], bottom: [20, 200], pulse: [20, 250] },
   usual:    { top: [80, 219], bottom: [45, 129], pulse: [40, 150] },
 
@@ -77,13 +93,14 @@ window.BP_SETTINGS = {
      To add Spanish or Arabic later, copy the whole "en" block to "es" or "ar",
      translate it, and change "language" above. Right-to-left is automatic.    */
   text: { en: {
-    pageTitle: "Blood pressure log",
     demoLabel: "Demo: sample data only. Do not enter real patient information.",
     reset: "Reset demo",
     resetDone: "The demo is back to the start.",
     storageOff: "This phone is not letting the page save. Your readings will stay only until you close this page.",
     back: "Back",
     home: "Home",
+    callClinic: "Call the clinic: {phone}",
+    afterHours: "If the clinic is closed, call the same number and ask for the doctor on call.",   // DRAFT: ask your clinic
     homeLabel: "{clinic}, go to home",
 
     logTitle: "Log your blood pressure",
@@ -96,7 +113,6 @@ window.BP_SETTINGS = {
     noReadings: "No readings yet",
     needRefill: "I need a refill",
     refillHint: "Opens an email for you to finish",
-    recentTitle: "Your last few readings",
 
     errMissing: "Please fill in this number.",
     errCheck: "Please check this number. It does not look like one a home cuff would show.",
@@ -108,21 +124,19 @@ window.BP_SETTINGS = {
 
     savedTitle: "Saved",
     normalRange: "Normal range",
-    normalTop: "Top: 90 to 119", normalBottom: "Bottom: 60 to 79",
+    normalTop: "Top: {lowTop} to {normalTopMax}", normalBottom: "Bottom: {lowBottom} to {normalBottomMax}",
     logSecond: "Log another reading",
     deleteThis: "Typed it wrong? Delete it",
 
     readingsTitle: "My readings",
     showDoctor: "Show my doctor",
-    average: "Average",
     averageOf: "Average of {n} readings",
     averageOfOne: "Only 1 reading",
-    count: "Readings",
-    dates: "Dates",
-    aboveGoal: "{n} of {total} readings were 130 or more on top, or 80 or more on the bottom.",
+    aboveGoal: "{n} of {total} readings were {goalTop} or more on top, or {goalBottom} or more on the bottom.",
     flagTitle: "Look at these first",
-    flagHigh: "Very high", flagLow: "Low",
-    noFlags: "No very high or low readings here.",
+    flagHigh: "Very high", flagLow: "Low", flagPulse: "Pulse {n}",
+    flagMore: "And {n} more, marked in the list.",
+    noFlags: "No very high or very low readings here.",
     chartTitle: "Each bar is one reading",
     chartKeyTop: "Top number", chartKeyBottom: "Bottom number",
     chartGoal: "Dashed lines: {top} and {bottom}",
@@ -142,7 +156,7 @@ window.BP_SETTINGS = {
 
     refillTitle: "Your refill email",
     refillWarn: "Not for emergencies. If you feel very sick, call 911.",
-    refillSteps: ["Your email app should open with a message ready.", "Fill in the parts in (parentheses).", "Press Send in your email app."],
+    refillSteps: ["Your email app should open with a message ready.", "Fill in the parts in (parentheses).", "In the real version, you would then press Send."],
     refillDemo: "This is a demo. The address is made up, so please do not send it.",
     refillAgain: "Open the email again",
     refillNoOpen: "Email did not open?",
@@ -160,19 +174,22 @@ window.BP_SETTINGS = {
     /* Messages after saving. DRAFT: needs clinician review. */
     messages: {
       normal:   { label: "In a healthy range", body: "Nice work checking. Keep logging your readings so your care team can see how you are doing." },
-      elevated: { label: "Just above normal", body: "This is a little above normal, but below 130. Keep logging your readings and show them at your next visit." },
-      above:    { label: "A little high", body: "This is above the common goal of below 130 over 80. One reading does not tell the whole story. Keep logging, and show your readings at your next visit." },
-      high:     { label: "High", body: "This is above the common goal of below 130 over 80. Sit and rest, and check again later today. If your readings stay this high, call the clinic to talk about it." },
-      wide:     { label: "Top is high, bottom is low", body: "Your top number is above the common goal and your bottom number is low. Call the clinic to let them know. No one is watching these readings live.",
-                  emergencyTitle: "Call 911 if you:", emergency: ["Faint or pass out", "Feel confused", "Have chest pain", "Have trouble breathing"] },
-      low:      { label: "Low",
+      elevated: { label: "Just above normal", body: "This is a little above normal, but below {goalTop}. Keep logging your readings and show them at your next visit." },
+      above:    { label: "A little high", body: "This is above the common goal of below {goalTop} over {goalBottom}. One reading does not tell the whole story. Keep logging, and show your readings at your next visit." },
+      high:     { label: "High", call: true, note: "If you have chest pain, trouble breathing, weakness or trouble speaking, call 911 now.", body: "This is above the common goal of below {goalTop} over {goalBottom}. Sit and rest, and check again later today. If your readings stay this high, call the clinic to talk about it." },
+      wide:     { label: "Top is high, bottom is low", call: true, note: "If you faint, or have chest pain or trouble breathing, call 911 now.", body: "Your top number is above the common goal and your bottom number is low. Rest, and check again later today. If your readings stay like this, or you feel dizzy, call the clinic." },
+      lowBottom:{ label: "Bottom number is a little low", body: "Many people feel fine at this level. If you feel dizzy or weak, sit down and call the clinic. Keep logging, and show your readings at your next visit." },
+      pulse:    { label: "Check your pulse", call: true,
+                  emergencyTitle: "Call 911 if you:", emergency: ["Faint or pass out", "Have chest pain", "Have trouble breathing"],
+                  body: "Your pulse of {pulse} is not common. Sit and rest for a few minutes, then check it again. If it stays below {pulseMin} or above {pulseMax}, call the clinic today. No one is watching these readings live." },
+      low:      { label: "Low", call: true,
                   emergencyTitle: "Call 911 if you:", emergency: ["Faint or pass out", "Feel confused", "Have cold, sweaty skin", "Have chest pain or trouble breathing"],
                   calmTitle: "If you feel dizzy or weak", calm: "Sit or lie down right away. Then call the clinic today.",
                   body: "If you feel fine, this may be normal for you. Check again later, and call the clinic if it stays low. No one is watching these readings live." },
-      veryHigh: { label: "Very high",
+      veryHigh: { label: "Very high", call: true,
                   emergencyTitle: "Call 911 now if you have:", emergency: ["Chest pain", "Trouble breathing", "Back pain", "Weakness or numbness", "Trouble seeing", "Trouble speaking", "Confusion", "A very bad headache"],
                   emergencyNote: "Do not wait to check again.",
-                  calmTitle: "If you have none of these", calm: "Sit quietly for at least 1 minute. Then check again. If it is still above 180 on top or 120 on the bottom, call the clinic right away.",
+                  calmTitle: "If you have none of these", calm: "Sit quietly for at least 1 minute. Then check again. If it is still above {maxTop} on top or {maxBottom} on the bottom, call the clinic right away.",
                   body: "No one is watching these readings live, so please make the call." }
     }
   } }
