@@ -11,6 +11,16 @@
 - **Two-week questions** → a scheduled survey with the usability scale
 - **Reset demo** → not carried over
 
+## First tap and later taps (proposed, not built)
+1. **In clinic:** staff add the patient in REDCap. REDCap makes a personal link, and staff write it to that patient's card.
+2. **First tap:** the patient agrees to take part and confirms one or two details, such as birth year.
+3. **Later taps:** the same link opens a new blank reading. Whether it can skip the check each time is a question for the administrator.
+4. **Save:** the reading goes over the internet into that patient's REDCap record, with the time. The care team opens REDCap to see it.
+
+The card holds the same link every time. REDCap, not the card, knows whether setup is done.
+
+**Seen in search summaries on 2026-12-23, not opened (UNVERIFIED):** Survey Login can ask for up to three details before a survey opens, but not on a public survey link. A repeating survey can offer a button to add another response, and alerts can send a link to a new entry. **Not confirmed:** that one fixed link can open a new blank entry every day. This is the most important question below (numbers 2 and 5).
+
 ## The main risk: the link is a key
 A unique link on a card is a "bearer key." **Anyone holding the card, or a copy of the link, can open it.** They might see readings, add false ones or request a refill.
 - Print no name, birth date or record number on the card.

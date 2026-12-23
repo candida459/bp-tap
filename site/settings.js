@@ -100,7 +100,7 @@ window.BP_SETTINGS = {
     back: "Back",
     home: "Home",
     callClinic: "Call the clinic: {phone}",
-    afterHours: "If the clinic is closed, call the same number and ask for the doctor on call.",   // DRAFT: ask your clinic
+    afterHours: "No answer? Leave a message with your name, phone number and reading, and ask for a doctor to call you. If you feel very sick, do not wait for a call back. Call 911.",   // DRAFT: confirm how often messages are checked
     homeLabel: "{clinic}, go to home",
 
     logTitle: "Log your blood pressure",

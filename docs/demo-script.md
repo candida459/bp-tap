@@ -46,7 +46,7 @@ The demo has no accounts, and entries stay in this phone's browser. Anyone using
 Nobody, in real time. The page tells the patient what to do. Before a pilot, we must decide whether anyone reviews readings later, who that is, and how quickly.
 
 **What if a patient has a very high reading at night?**
-The page tells them when to call 911, and when to call the clinic. What happens after hours is a placeholder for now. The clinic must decide that before any patient uses this.
+The page tells them when to call 911, and when to call the clinic. If no one answers, it says to leave a message for a doctor, and to call 911 instead of waiting if they feel very sick. We still need to confirm how often messages are checked, especially at night.
 
 **Is email safe for refill requests?**
 Not automatically. Ordinary email can carry private health information, so privacy staff must approve it or choose another route. The email also shows the patient's own address, and someone must own that inbox.

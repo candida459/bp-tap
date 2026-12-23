@@ -54,7 +54,7 @@ By week 18 of the project, at least 60% of enrolled patients will log a home blo
 - Nobody monitors readings in real time. Say so at sign-up, on the card handout and on the page.
 - A very high reading shows immediate advice. Wording needs clinician approval ([sources](clinical-sources.md)).
 - **Decide before launch:** the clinic would hold very high readings that no one has seen. Name who reviews them and how often, or get explicit agreement that nobody does.
-- **Decide before launch:** the page says "call the clinic." Confirm the number and who answers after hours. The current after-hours line is a placeholder.
+- **Decide before launch:** the page says "call the clinic." Confirm the number, who hears messages left after hours, and how soon. The page now says to leave a message if no one answers, and to call 911 instead of waiting if very sick.
 - Refill requests by email need privacy approval first.
 - The refill inbox needs a named owner, a backup and a stated reply time. The page should say it is not for urgent needs.
 - Pause enrollment if a patient is harmed, a request is lost, or private information is exposed.
