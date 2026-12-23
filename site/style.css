@@ -49,7 +49,7 @@ form>.big{margin-top:1rem}
 
 /* saved */
 .savedline{display:flex;align-items:center;gap:.4rem}
-.big-num{font-size:clamp(3.6rem,20vw,6rem);line-height:1}
+.big-num{font-size:min(20vw,6rem);line-height:1}
 .lab{font:700 1.5rem/1.2 var(--display);display:flex;gap:.5rem;align-items:center;margin:.5rem 0 .2rem}
 .result{padding:1rem 0}
 .body{margin-top:1rem;max-width:38rem}
@@ -63,7 +63,7 @@ form>.big{margin-top:1rem}
 .m-veryHigh .savedline{font-size:1.2rem}.m-veryHigh .big-num{font-size:3rem}.m-veryHigh .result{padding:.4rem 0 0}
 
 /* summary, flags, chart, list */
-.avg{display:grid;gap:.2rem;font-weight:600}.avg .num{font-size:clamp(4rem,23vw,6.5rem)}
+.avg{display:grid;gap:.2rem;font-weight:600}.avg .num{font-size:min(20vw,6rem)}
 .sum{margin:.8rem 0 1rem}.span{font-weight:600;font-size:1.25rem}
 .flags{border:4px solid var(--alert);background:var(--card);color:var(--ink);border-radius:var(--r);padding:.8rem 1rem;margin:1.1rem 0}
 .flags h2{color:var(--alert);display:flex;gap:.4rem;align-items:center}
@@ -86,6 +86,7 @@ form>.big{margin-top:1rem}
 .cols{display:grid;gap:1.2rem 2.5rem;grid-template-columns:minmax(0,1fr)}
 .doc{background:var(--card);color:var(--ink);border-radius:var(--r);padding:1.1rem;margin-inline:calc(var(--gut)*-.35)}
 .doc .chart{padding:0}.doc .who{margin-top:.2rem}.over{font-weight:600;font-size:1.2rem}
+.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:1.1rem;align-self:start}
 caption{text-align:start;font:700 1.3rem/1.3 var(--display);padding-bottom:.4rem}
 th,td{text-align:start;padding:.5rem .4rem .5rem 0;border-top:1px solid var(--line);vertical-align:top}
@@ -121,10 +122,10 @@ h1,h2,legend,caption{letter-spacing:-.01em}
 .msg>.normal{margin-top:1.1rem}
 .msg{max-width:none}.msg>:not(.result){max-width:40rem}
 .sum{background:var(--pulseBlock);margin-inline:calc(var(--gut)*-1);padding:1.1rem var(--gut)}
-.doc{padding:0;margin:0}.big-num,.avg .num{letter-spacing:-.03em}.avg .num{font-size:clamp(3.4rem,20vw,6rem)}
+.doc{padding:0;margin:0}.big-num,.avg .num{letter-spacing:-.03em}.avg .num{font-size:min(20vw,6rem)}
 .list ul{padding:0}.list .num{font-size:1.45rem}.chart{padding-inline:0}
 @media(min-width:600px){.pad,.sum{margin-inline:0;border-radius:var(--r);overflow:hidden}}
 
-@media(min-width:600px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.more{margin-top:0}.cols .avg .num{font-size:clamp(3.2rem,9vw,5.2rem)}}
+@media(min-width:600px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.more{margin-top:0}.cols .avg .num{font-size:min(9vw,5.2rem)}}
 @media(max-width:330px){table{font-size:.95rem}th,td{padding-inline-end:.25rem}td .num{font-size:1.15rem}td .tag{padding-inline:.3rem;gap:.1rem}}
 @media(prefers-reduced-motion:no-preference){#status{transition:padding .15s}}

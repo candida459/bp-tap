@@ -173,8 +173,8 @@
       const over = list.filter(r => r.top >= S.goal.top || r.bottom >= S.goal.bottom).length;
       return { title: T.doctorTitle, html: `${backBar("readings")}<div class="doc"><h1 tabindex="-1">${t("doctorTitle")}</h1><p class="who">${esc(S.patientName)}. ${t("doctorNote")}</p>
         <div class="cols"><div>${summary(list)}${flagsBlock(list)}<p class="over">${t("aboveGoal", { n: over, total: list.length })}</p>${chartBlock()}</div>
-        <table><caption>${t("listTitle")}</caption><thead><tr>${["colDate", "colTime", "colBp", "colPulse"].map(k => `<th scope="col">${t(k)}</th>`).join("")}</tr></thead>
-        <tbody>${list.map(r => `<tr class="${flagged(r) || ""}"><td>${esc(fDay.format(r.date))}</td><td>${esc(fTime.format(r.date))}</td><td>${num(r)}${flagTag(r)}</td><td>${r.pulse || "–"}</td></tr>`).join("")}</tbody></table></div></div>` };
+        <div class="scroll" tabindex="0" role="region" aria-label="${t("listTitle")}"><table><caption>${t("listTitle")}</caption><thead><tr>${["colDate", "colTime", "colBp", "colPulse"].map(k => `<th scope="col">${t(k)}</th>`).join("")}</tr></thead>
+        <tbody>${list.map(r => `<tr class="${flagged(r) || ""}"><td>${esc(fDay.format(r.date))}</td><td>${esc(fTime.format(r.date))}</td><td>${num(r)}${flagTag(r)}</td><td>${r.pulse || "–"}</td></tr>`).join("")}</tbody></table></div></div></div>` };
     },
     refill() {
       const m = T.refillEmail;
