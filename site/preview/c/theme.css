@@ -1,0 +1,17 @@
+/* one bold block of color per number, edge to edge */
+:root{--r:18px}
+body{font-size:1.125rem}h1,h2,legend,caption{letter-spacing:-.01em}
+.v-home h1{font-weight:600}
+.pad{margin-inline:calc(var(--gut)*-1);display:grid}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:0 .8rem;padding:1rem var(--gut)}
+.field label b{font-size:1.4rem}.field .err{grid-column:1/-1;margin-top:.4rem;color:#7d0a12}
+.f-top{background:var(--sun)}.f-bottom{background:var(--coral)}.f-pulse{background:var(--lilac);padding-block:.6rem}
+.field input{border-radius:18px;height:1.5em;font-weight:500}.f-pulse input{font-size:1.9rem;height:1.7em;border-radius:14px}
+.row{background:var(--lilac)}.more .refill{background:none;border:3px solid var(--ink)}
+.result{background:var(--sun);margin-inline:calc(var(--gut)*-1);padding:1.2rem var(--gut);margin-top:.6rem}
+.m-high .result,.m-wide .result{background:var(--coral)}.m-low .result{background:var(--lilac)}.m-veryHigh .result{background:var(--coral);padding:.8rem var(--gut)}
+.msg{max-width:none}.msg>:not(.result){max-width:40rem}
+.sum{background:var(--sun);margin-inline:calc(var(--gut)*-1);padding:1.1rem var(--gut)}
+.doc{padding:0;margin:0}.big-num,.avg .num{letter-spacing:-.03em}.avg .num{font-size:clamp(3.4rem,20vw,6rem)}
+.list .num{font-size:1.45rem}.chart{padding-inline:0}
+@media(min-width:600px){.pad,.sum{margin-inline:0;border-radius:var(--r);overflow:hidden}}
