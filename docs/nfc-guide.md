@@ -4,18 +4,24 @@ Checked 2026-12-23. For a demo with made-up data only.
 
 ## The short answer
 
-- **Buy for the demo:** 10 blank white wallet-size cards with an **NTAG213** chip.
-- **Do not buy** bigger chips or on-metal tags for this.
+- **Buy for the demo:** one small pack of blank white wallet-size cards. **NTAG213** has enough memory. NTAG215 also works, so take whichever is cheaper.
+- **Do not buy** on-metal tags for this.
 - **Design:** print it on a sticker label and put it on the card. No card printer needed.
 - **Lock the card last.** Locking is permanent.
 
-**How this was checked.** Store, Samsung and NFC Tools pages could not be opened from here. Those facts, and **every price below, come from search results, not the live page**. They can be out of date. Confirm in the cart. Shipping and tax were not visible. Only the Apple developer and Android developer pages were opened and read.
+**How this was checked.** Store, Samsung and NFC Tools pages could not be opened from here. Those facts, and **prices come from search results, not the live page**, except where marked "live". They can be out of date. Confirm in the cart. Shipping and tax were not visible. Only the Apple developer and Android developer pages were opened and read.
 
 ## 1. What to buy
 
-### Demo: pick ONE
+**Updated 2026-12-23, seen on live Amazon pages (in stock, free Prime shipping, before tax):**
+- **Demo, now the first choice:** [Timeskey 20 white wallet-size cards, NTAG215](https://www.amazon.com/dp/B075CL5HGP), **$7.99**. NTAG213 would be enough, but this pack is cheaper per card.
+- **Pilot:** [sanpopo 50-pack, NTAG215](https://www.amazon.com/dp/B0932RYG28), $15.99. Labels and ink are extra.
 
-**First choice: GoToTags glossy white PVC card, NTAG213**
+The options below are the earlier search.
+
+### Demo: earlier options
+
+**GoToTags glossy white PVC card, NTAG213**
 - About **$0.30 each at 10** = about **$3.00**, plus shipping.
 - Minimum order 10. Ships from the US or Canada.
 - [Product page](https://store.gototags.com/nfc-pvc-card-ntag213/)
