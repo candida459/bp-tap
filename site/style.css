@@ -135,9 +135,10 @@ h1,h2,legend,caption{letter-spacing:-.01em}
 /* first tap */
 .setup{max-width:34rem;margin-inline:auto}
 .who-field{margin-top:1rem}.who-field label{display:block;font-weight:700;font-size:1.25rem;margin-bottom:.3rem}
-.who-field input{width:100%;min-height:3.6rem;font:500 1.35rem/1.3 var(--body);color:var(--ink);background:var(--pulseBlock);border:3px solid var(--boxLine);border-radius:14px;padding:.4rem .8rem}
+.who-field input{width:100%;min-height:3.6rem;font:500 1.35rem/1.3 var(--body);color:var(--ink);background:var(--box);border:3px solid var(--boxLine);border-radius:14px;padding:.4rem .8rem}.who-field input::placeholder{color:#6b5a75;opacity:1}.who-field input[aria-invalid]{border-color:var(--alert)}
 .setup .hint{margin-top:.5rem}
 .agree{display:flex;align-items:center;gap:.9rem;margin-top:1.1rem;min-height:3.6rem;padding:.8rem;background:var(--topBlock);border-radius:14px;font-size:1.25rem;font-weight:600;line-height:1.3;cursor:pointer}
 .agree input{flex:none;width:2.75rem;height:2.75rem;accent-color:var(--action)}
 .ready{display:flex;align-items:center;gap:.6rem;margin:.6rem 0;padding:.8rem;background:var(--good);border-radius:14px;font-weight:600;line-height:1.3}
 [data-screen=setup] .homebtn{visibility:hidden}
+.who-field .err:not(:empty){margin-top:.5rem}

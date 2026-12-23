@@ -24,7 +24,6 @@ window.BP_SETTINGS = {
   clinicName: "Your Clinic",
   clinicPhone: "(555) 555-0123",           // made up
   patientName: "Sample patient (not a real person)",
-  pretend: { name: "Sam Sample", birth: "January 1, 1950" },   // shown on the first-tap screen; made up
 
   /* ---- 2. COLORS (hex) ---- */
   colors: {
@@ -104,11 +103,13 @@ window.BP_SETTINGS = {
     afterHours: "No answer? Leave a message with your name, phone number and reading, and ask for a doctor to call you. If you feel very sick, do not wait for a call back. Call 911.",   // DRAFT: confirm how often messages are checked
     homeLabel: "{clinic}, go to home",
 
-    /* First tap: a pretend sign-up. DRAFT: the real consent wording needs privacy and QI/IRB review. */
+    /* First tap: a test sign-up, kept on this phone only. DRAFT: the real consent wording needs privacy and QI/IRB review. */
     setupTitle: "Welcome! Set up your card",
     setupBody: "You only do this once.",
     nameLabel: "Your name", birthLabel: "Your date of birth",
-    setupDemo: "Filled in with a made-up person for this demo.",
+    setupDemo: "This is a demo. Please use a made-up name and date.",
+    birthHint: "MM/DD/YYYY",
+    setupNeedName: "Please type a name.", setupNeedBirth: "Please type the date like this: 01/31/1950.",
     setupAgree: "I agree to share my readings with my clinic.",
     setupNeedAgree: "Please check the box to go on.",
     setupDone: "Finish setup",
@@ -161,6 +162,7 @@ window.BP_SETTINGS = {
     delYes: "Yes, delete it", delNo: "No, keep it",
     deleted: "Reading deleted.",
     emptyList: "You have no readings yet. Log your first one and it will show here.",
+    doctorWho: "{name}, born {birth}",
     doctorTitle: "Home blood pressure",
     doctorNote: "Typed in by the patient from a home cuff.",
     colDate: "Date", colTime: "Time", colBp: "Reading", colPulse: "Pulse",

@@ -20,7 +20,7 @@ server.listen(0, async () => {
     p.on("pageerror", e => errors.push(e.message)); p.on("request", r => { if (!/^(http:\/\/localhost|data:|mailto:)/.test(r.url())) outside.push(r.url()); });
     if (init) await p.addInitScript(init);
     await p.goto(URL); await p.waitForSelector("#setup"); if (opt.firstTap) return p;
-    await p.check("#agree"); await p.click("#setup .big"); await p.waitForSelector("#top"); return p;
+    await p.fill("#su-name", "Test Person"); await p.fill("#su-birth", "01/31/1950"); await p.check("#agree"); await p.click("#setup .big"); await p.waitForSelector("#top"); return p;
   };
   const type = async (p, a, b, c = "") => { await p.fill("#top", String(a)); await p.fill("#bottom", String(b)); await p.fill("#pulse", String(c)); await p.click("#log .big"); };
   const main = p => p.innerText("main");
@@ -44,10 +44,12 @@ server.listen(0, async () => {
   test("first tap sets up once, later taps go straight to logging", async () => {
     const p = await open(undefined, undefined, { firstTap: true });
     await p.evaluate(() => location.hash = "doctor"); await p.waitForTimeout(100); assert(await p.isVisible("#setup"), "setup can be skipped");
-    await p.click("#setup .big"); assert(/check the box/.test(await main(p))); assert(!await p.isEditable("#su-name"), "a real name could be typed");
-    await p.check("#agree"); await p.click("#setup .big"); await p.waitForSelector("#top"); assert(/card is ready/.test(await main(p)));
+    await p.click("#setup .big"); assert(/check the box[^]*/.test(await main(p)) && /type a name/.test(await main(p))); assert.equal(await p.evaluate(() => document.activeElement.id), "su-name");
+    await p.fill("#su-name", "x"); await p.check("#agree"); for (const d of ["02/31/1950", "01/01/2090", "1950", "13/01/1950"]) { await p.fill("#su-birth", d); await p.click("#setup .big"); assert(/like this/.test(await p.innerText("#su-birth-err")), d); }
+    await p.fill("#su-birth", ""); await p.locator("#su-birth").pressSequentially("01311950"); assert.equal(await p.inputValue("#su-birth"), "01/31/1950"); await p.press("#su-birth", "Backspace"); assert.equal(await p.inputValue("#su-birth"), "01/31/195");
+    await p.fill("#su-name", "Test Person"); await p.fill("#su-birth", "01/31/1950"); await p.check("#agree"); await p.click("#setup .big"); await p.waitForSelector("#top"); assert(/card is ready/.test(await main(p)));
     const again = await p.context().newPage(); await again.goto(URL); await again.waitForSelector("#top"); assert(!/card is ready/.test(await main(again)));
-    assert(!/Sam|1950/.test(await p.evaluate(() => JSON.stringify(localStorage)))); await again.evaluate(() => location.hash = "setup"); await again.waitForTimeout(100); assert(await again.isVisible("#top"));
+    await again.evaluate(() => location.hash = "doctor"); await again.waitForSelector(".doc"); assert(/Test Person, born 01\/31\/1950/.test(await main(again))); await again.click("#reset"); await again.waitForSelector("#setup"); assert(!/Test Person/.test(await again.evaluate(() => JSON.stringify(localStorage)))); await again.fill("#su-name", "<i>A</i>"); await again.fill("#su-birth", "1/5/1950"); await again.check("#agree"); await again.click("#setup .big"); await again.waitForSelector("#top"); await again.evaluate(() => location.hash = "doctor"); await again.waitForSelector(".doc"); assert(/<i>A<\/i>, born/.test(await main(again))); await again.evaluate(() => location.hash = "setup"); await again.waitForTimeout(100); assert(await again.isVisible("#top"));
   });
 
   /* ---- entry checks ---- */
@@ -104,7 +106,7 @@ server.listen(0, async () => {
     assert(m.startsWith("mailto:refills@example.com?subject=Refill%20request&body=")); const b = decodeURIComponent(m.split("body=")[1]);
     assert(b.includes("My name is (insert your name).") && b.includes("(insert your medicine)") && b.includes("\r\n")); assert(/Not for emergencies/.test(await main(p)));
   });
-  test("reset brings back the start", async () => { const p = await open(); await type(p, 118, 76); await p.waitForSelector(".msg"); await p.click("#reset"); await p.waitForSelector("#setup"); await p.check("#agree"); await p.click("#setup .big"); await p.waitForSelector("#top"); assert(/135\/82/.test(await main(p))); await p.reload(); assert(/135\/82/.test(await main(p))); });
+  test("reset brings back the start", async () => { const p = await open(); await type(p, 118, 76); await p.waitForSelector(".msg"); await p.click("#reset"); await p.waitForSelector("#setup"); await p.fill("#su-name", "Test Person"); await p.fill("#su-birth", "01/31/1950"); await p.check("#agree"); await p.click("#setup .big"); await p.waitForSelector("#top"); assert(/135\/82/.test(await main(p))); await p.reload(); assert(/135\/82/.test(await main(p))); });
   for (const [name, init] of [["blocked", () => Object.defineProperty(window, "localStorage", { get() { throw new Error("no"); } })], ["full", () => { Storage.prototype.setItem = () => { throw new Error("full"); }; }], ["garbled", () => localStorage.setItem("bp-tap-demo", "{oops")]])
     test(`storage ${name}: page still works`, async () => { const p = await open(undefined, init); await type(p, 118, 76); await p.waitForSelector(".m-normal"); assert.equal(await p.isVisible("#storageNote"), name !== "garbled"); await p.click('.msg [href="#readings"]'); assert(/118\/76/.test(await p.innerText(".list li"))); });
 
@@ -119,7 +121,7 @@ server.listen(0, async () => {
       if (axe) { await p.evaluate(axe); (await p.evaluate(() => axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }))).violations.forEach(v => bad.push(`${s}: ${v.id} ${v.nodes[0].target}`)); }
       if (SHOTS) await p.screenshot({ path: `${SHOTS}/${size[0]}-${s}.png`, fullPage: true });
     };
-    await look("setup"); await p.click("#setup .big"); await look("setup-error"); await p.check("#agree"); await p.click("#setup .big"); await p.waitForSelector("#top");
+    await look("setup"); await p.click("#setup .big"); await look("setup-error"); await p.fill("#su-name", "Test Person"); await p.fill("#su-birth", "01/31/1950"); await p.check("#agree"); await p.click("#setup .big"); await p.waitForSelector("#top");
     await look("home"); await p.click("#log .big"); await look("errors");
     for (const [a, b, s] of [[118, 74, "good"], [134, 84, "okay"], [150, 94, "bad"], [84, 56, "low"], [188, 122, "veryhigh"]]) { await type(p, a, b); await p.waitForSelector(".msg"); await look(s); await p.click(".homebtn"); await p.waitForSelector("#top"); }
     await type(p, 250, 140); await look("ask"); await p.click("dialog .second"); await p.fill("#top", ""); await p.fill("#bottom", "");

@@ -134,21 +134,31 @@ const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}<
   };
 
   /* ---------- screens ---------- */
+  const realBirth = v => { const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) return false; const d = new Date(+m[3], m[1] - 1, +m[2]), age = (Date.now() - d) / 31557600000; return d.getMonth() === m[1] - 1 && d.getDate() === +m[2] && age > 0 && age < 120; };
+  const whoLine = () => { const w = load().who; return w ? t("doctorWho", w) : esc(S.patientName); };
   const draft = { top: "", bottom: "", pulse: "" };
   const screens = {
-    /* the first tap. A pretend sign-up: the boxes are filled in, locked and never saved */
+    /* the first tap: a test sign-up. What is typed stays on this phone and "Reset demo" erases it */
     setup() {
-      const box = k => `<div class="who-field"><label for="su-${k}">${t(k + "Label")}</label><input id="su-${k}" type="text" readonly value="${esc(S.pretend[k])}" aria-describedby="su-demo"></div>`;
+      const box = (k, more) => `<div class="who-field"><label for="su-${k}">${t(k + "Label")}</label><input id="su-${k}" type="text" autocomplete="off" ${more} aria-describedby="su-demo su-${k}-err"><p class="err" id="su-${k}-err"></p></div>`;
       return { title: T.setupTitle, html: `<form id="setup" class="setup" novalidate><h1 tabindex="-1">${t("setupTitle")}</h1><p class="body">${t("setupBody")}</p>
-        ${box("name")}${box("birth")}<p class="hint" id="su-demo">${t("setupDemo")}</p>
-        <label class="agree"><input type="checkbox" id="agree" aria-describedby="agree-err"><span>${t("setupAgree")}</span></label><p class="err" id="agree-err" role="alert"></p>
+        <p class="hint" id="su-demo"><b>${t("setupDemo")}</b></p>${box("name", 'maxlength="60" autocapitalize="words"')}${box("birth", `inputmode="numeric" maxlength="10" placeholder="${t("birthHint")}"`)}
+        <label class="agree"><input type="checkbox" id="agree" aria-describedby="agree-err"><span>${t("setupAgree")}</span></label><p class="err" id="agree-err"></p>
         <button class="big">${t("setupDone")}</button></form>`,
         after() {
-          $("agree").onchange = () => { $("agree-err").textContent = ""; $("agree").removeAttribute("aria-invalid"); };
+          const say = (id, msg) => { $(id + "-err").textContent = msg; msg ? $(id).setAttribute("aria-invalid", "true") : $(id).removeAttribute("aria-invalid"); };
+          const ids = ["su-name", "su-birth", "agree"];
+          ids.forEach(id => { $(id).oninput = e => {
+            say(id, "");
+            // add the slashes while typing forward, never while deleting
+            if (id === "su-birth" && !/^delete/.test(e.inputType || "")) { const d = e.target.value.replace(/\D/g, "").slice(0, 8); if (/^[\d/]*$/.test(e.target.value) && !/^\d\//.test(e.target.value) && !/^\d\d\/\d\//.test(e.target.value)) e.target.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; }
+          }; });
           $("setup").onsubmit = e => {
             e.preventDefault();
-            if (!$("agree").checked) { $("agree-err").textContent = T.setupNeedAgree; $("agree").setAttribute("aria-invalid", "true"); $("agree").focus(); return; }
-            load().ready = true; store(); justReady = true; go("");
+            const name = $("su-name").value.trim(), birth = $("su-birth").value.trim();
+            say("su-name", name ? "" : T.setupNeedName); say("su-birth", realBirth(birth) ? "" : T.setupNeedBirth); say("agree", $("agree").checked ? "" : T.setupNeedAgree);
+            const bad = ids.find(id => $(id).hasAttribute("aria-invalid")); if (bad) return $(bad).focus();
+            const st = load(); st.ready = true; st.who = { name, birth }; store(); justReady = true; go("");
           };
         } };
     },
@@ -202,7 +212,7 @@ const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}<
       const list = readings();
       if (!list.length) return null;
       const over = list.filter(r => r.top >= Q.goal.top || r.bottom >= Q.goal.bottom).length;
-      return { title: T.doctorTitle, html: `${backBar("readings")}<div class="doc"><h1 tabindex="-1">${t("doctorTitle")}</h1><p class="who">${esc(S.patientName)}. ${t("doctorNote")}</p>
+      return { title: T.doctorTitle, html: `${backBar("readings")}<div class="doc"><h1 tabindex="-1">${t("doctorTitle")}</h1><p class="who">${whoLine()}. ${t("doctorNote")}</p>
         <div class="cols"><div>${summary(list)}${flagsBlock(list)}<p class="over">${t("aboveGoal", { n: over, total: list.length })}</p>${chartBlock()}</div>
         <div class="scroll" tabindex="0" role="region" aria-label="${t("listTitle")}"><table><caption>${t("listTitle")}</caption><thead><tr>${["colDate", "colTime", "colBp", "colPulse"].map(k => `<th scope="col">${t(k)}</th>`).join("")}</tr></thead>
         <tbody>${list.map(r => `<tr class="${flagged(r) || ""}"><td>${esc(fDay.format(r.date))}</td><td>${esc(fTime.format(r.date))}</td><td>${num(r)}${flagTag(r)}</td><td>${r.pulse || "–"}</td></tr>`).join("")}</tbody></table></div></div></div>` };

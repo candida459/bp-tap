@@ -12,7 +12,7 @@
 - *Say:* "Many patients know their pressure is high. The hard part is writing it down and bringing it in. This card is meant to remove that step. Everything here is made up."
 
 **0:12 – First tap: set up once**
-- *Do:* hold the phone to the card. Tap the notification if one appears. Tick the box, then **Finish setup**.
+- *Do:* hold the phone to the card. Tap the notification if one appears. Type the made-up name **Pat Test** and birth date **01/31/1950**. Tick the box, then **Finish setup**.
 - *Say:* "The first tap sets the card up. The patient does this once. The person shown is made up."
 
 **0:27 – Second tap: log a reading**
@@ -40,7 +40,7 @@
 ## Likely questions, honest answers
 
 **Does the first-tap setup really work?**
-It is a picture of the plan. It saves no name and signs nobody up. In the real version, each card would have its own code, already waiting in REDCap. The first tap would connect the patient to that code.
+It is a picture of the plan. The made-up name stays on this phone and signs nobody up. In the real version, each card would have its own code, already waiting in REDCap. The first tap would connect the patient to that code.
 
 **Is it private?**
 The demo has no accounts, and entries stay in this phone's browser. Anyone using this phone could see them. It must not hold real patient information. The real version needs privacy and security review.
