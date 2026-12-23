@@ -47,6 +47,16 @@ Goals are individual. Whether the guideline sets a separate goal for *home* aver
 - One low reading without symptoms is usually not a concern.
 - Contact a health care professional about symptoms such as dizziness, nausea, fainting, fatigue or confusion.
 
+## How the page uses these ranges
+*Design choices, not guideline text. DRAFT: needs clinician review.*
+- **Green:** top 90–119 and bottom 60–79. The page calls this "Normal range."
+- **Yellow:** top 120–139 or bottom 80–89; or bottom below 60 with top 90–139.
+- **Red:** top 140 or higher or bottom 90 or higher; or top below 90. Very high readings also show the 911 box.
+- A color always comes with a word and a symbol.
+- The page colors one reading, but the guideline ranges describe an average. That is why the messages say one reading is not the whole story.
+- **Added by us:** confusion and a very bad headache in the very-high list, and most of the 911 list for low readings (fainting, confusion, cold sweaty skin, chest pain or trouble breathing). A clinician should confirm or remove these.
+- **Also ours:** the advice to rest and check again later today after a high reading.
+
 ## Measuring at home
 **UNVERIFIED** ([AHA page](https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home))
 - Measure at the same time each day.

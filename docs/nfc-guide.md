@@ -217,6 +217,8 @@ Neither one hides the link. Anyone can still read it, so never put patient infor
 
 ## 6. QR code backup
 
+A ready-to-print card with a QR code is in [card/card.pdf](../card/card.pdf). It is 3 x 2 inches. Print it at 100%, only after the address is final.
+
 Print a QR code on every card. It covers older phones, phones without NFC, and NFC that is switched off.
 
 - Use exactly the same address as the tag.

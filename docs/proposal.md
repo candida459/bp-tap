@@ -8,7 +8,7 @@
 
 **How it works**
 1. **Log** a home blood pressure.
-2. **Ask for a refill.** In the real version this would go to a shared inbox watched by nursing staff.
+2. **Ask for a refill.** This opens a drafted email. In the real version it would go to a shared clinic inbox, if privacy staff allow email.
 3. **Show past readings** to whichever resident they see that day.
 
 **What to expect.** Self-monitoring alone did not lower blood pressure in a [pooled analysis of 25 trials](https://doi.org/10.1371/journal.pmed.1002389). It helped when paired with support, such as medication changes. This pilot therefore asks whether patients will use the card, not whether it lowers blood pressure.

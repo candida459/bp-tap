@@ -37,7 +37,7 @@ By week 18 of the project, at least 60% of enrolled patients will log a home blo
 
 ## Other measures
 - **Ease of use:** System Usability Scale at two weeks. A score of 68 is the usual average, and a [review of health apps](https://doi.org/10.2196/37290) supports using it. With 30 to 50 replies, expect a margin of about ±4 to 5 points (my calculation, using that review's spread of 14).
-- **Optional, refill turnaround:** request time to completion time, from existing timestamps only. Drop it if someone would have to record times by hand.
+- **Optional, refill turnaround:** request time to completion time, from existing timestamps only. If refills stay as patient emails, the only timestamps are in the inbox. Drop it if someone would have to record times by hand.
 - **Exploratory only, blood pressure control:** the pilot is too small, short and uncontrolled to draw conclusions.
 
 **Balancing measures:** time to hand over a card, extra calls, refill inbox volume and unanswered requests, urgent visits prompted by the page, and patient worry (one question at two weeks).
@@ -54,6 +54,7 @@ By week 18 of the project, at least 60% of enrolled patients will log a home blo
 - Nobody monitors readings in real time. Say so at sign-up, on the card handout and on the page.
 - A very high reading shows immediate advice. Wording needs clinician approval ([sources](clinical-sources.md)).
 - **Decide before launch:** the clinic would hold very high readings that no one has seen. Name who reviews them and how often, or get explicit agreement that nobody does.
+- Refill requests by email need privacy approval first.
 - The refill inbox needs a named owner, a backup and a stated reply time. The page should say it is not for urgent needs.
 - Pause enrollment if a patient is harmed, a request is lost, or private information is exposed.
 

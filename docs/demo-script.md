@@ -16,20 +16,21 @@
 - *Say:* "No app and no login. The card opens one page."
 
 **0:25 – Log a reading**
-- *Do:* enter Top number **128**, Bottom number **78**. Skip Pulse. Tap **Save my reading**.
+- *Do:* enter Top number **118**, Bottom number **76**. Skip Pulse. Tap **Save my reading**.
 - *Say:* "Two numbers and one button. Pulse is optional."
 
 **0:45 – Saved screen**
 - *Do:* pause on the message.
-- *Say:* "The patient gets a plain message. A very high reading would show safety steps instead. Nobody is watching readings live, and the real version must say that clearly."
+- *Say:* "Green, yellow or red, with the normal range and a plain message. A very high reading would show safety steps instead. Nobody is watching readings live, and the real version must say that clearly."
 
 **0:55 – Show my doctor**
 - *Do:* tap **My readings**, then **Show my doctor**.
 - *Say:* "Whichever resident is in the room sees the average, the count, the dates and a chart. This very high reading is flagged so it isn't lost in the average."
 
 **1:20 – Refill**
-- *Do:* go back to Home. Tap **I need a refill** and complete the request.
-- *Say:* "This preview shows what a shared nursing inbox could receive. Nothing was actually sent."
+- *Do:* tap **Home**, then **I need a refill**. The email app opens with a draft. Show it, **don't send it**, and return to the page.
+- *Say:* "The patient fills in their name and medicine and presses Send. It would go to one shared clinic inbox. This address is made up."
+- *Before demo day:* try this once. If the phone has no email app set up, show the copy of the message on the page instead.
 
 **1:45 – The ask**
 - *Say:* "I'd like to test whether patients will use this, with 30 to 50 people who already own a cuff. May I develop it with you as sponsor and request the QI/IRB determination?"
@@ -43,6 +44,9 @@ The demo has no accounts, and entries stay in this phone's browser. Anyone using
 
 **Who watches for a high reading?**
 Nobody, in real time. The page tells the patient what to do. Before a pilot, we must decide whether anyone reviews readings later, who that is, and how quickly.
+
+**Is email safe for refill requests?**
+Not automatically. Ordinary email can carry private health information, so privacy staff must approve it or choose another route. The email also shows the patient's own address, and someone must own that inbox.
 
 **What if the card is lost?**
 The demo card only opens a public page and holds no readings. A real card with a personal link would be like a key: whoever holds it could open that link. We would need extra protection and a way to switch it off.

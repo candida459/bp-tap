@@ -7,7 +7,7 @@
 - **Save my reading** → a short survey that repeats: date/time, top, bottom, pulse
 - **Safety message** → survey text that depends on the numbers entered
 - **My readings / Show my doctor** → a page showing that patient's earlier entries. *Likely the hardest part.*
-- **I need a refill** → a second repeating survey, plus an alert to a shared inbox
+- **I need a refill** → the demo opens a drafted email in the patient's own email app. The real version could keep that, or use a second survey plus an alert to a shared inbox
 - **Two-week questions** → a scheduled survey with the usability scale
 - **Reset demo** → not carried over
 
@@ -35,7 +35,9 @@ A unique link on a card is a "bearer key." **Anyone holding the card, or a copy 
 7. Can it show an average and chart? Does that need an add-on ("external module"), and is it approved here?
 8. Can we be certain one patient could never see another's data?
 
-**Refill alerts**
+**Refill requests**
+
+*Ask privacy staff first:* may patients email refill requests to a shared clinic address? Ordinary email may not be private, and REDCap would not record these requests, so refill turnaround could not be measured from REDCap.
 
 9. Can a submission notify a shared inbox? May the message include the medicine name, or only a secure link?
 10. How would staff mark a request done? Does REDCap record that time?
