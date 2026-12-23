@@ -34,7 +34,7 @@ Shipping may cost more than the cards. Compare the two final totals.
 
 **Printing the design**
 - Do not put these cards in a home printer. They are made for special card printers.
-- For the demo, print on a label or plain paper, trim it, and stick it on.
+- For the demo, print [card/card.pdf](../card/card.pdf) in color at 100% on full-sheet sticker paper, cut it out, and put one sticker on each side. Plain paper with clear tape also works.
 - A card is about 3.4 x 2.1 inches, so a 2 x 3 inch label fits.
 
 **Seen, but not my pick:** a [50-pack of NTAG215 cards at Walmart](https://www.walmart.com/ip/50-PCS-NFC-Cards-Blank-215-NFC-Cards-215-Tags-Rewritable-NFC-Cards-504-Bytes-Memory-for-All-NFC-Enabled-Device/6077218135), about $11.99. It would work, but you don't need 50 yet. Seller quality is unverified.
@@ -223,7 +223,7 @@ Neither one hides the link. Anyone can still read it, so never put patient infor
 
 ## 6. QR code backup
 
-A ready-to-print card with a QR code is in [card/card.pdf](../card/card.pdf). It is 3 x 2 inches. Print it at 100%, only after the address is final.
+A ready-to-print card with a QR code is in [card/card.pdf](../card/card.pdf). One letter page holds four sets of front and back, each 3 x 2 inches. Print it at 100%, only after the address is final. The QR code and the typed address come from the same address, so they always match. Changing the page's wording or design never changes the QR code.
 
 Print a QR code on every card. It covers older phones, phones without NFC, and NFC that is switched off.
 
