@@ -134,6 +134,13 @@ window.BP_SETTINGS = {
     rightYes: "Yes, save it",
     rightNo: "No, let me fix it",
 
+    // only shown on a phone that was connected to a test form
+    sendBody: "This reading is only on this phone. To send it, open the form and tap Submit.",
+    send: "Send to my clinic",
+    sendCheck: "Did you tap Submit? If the form said it was submitted, you are done. If not, open it again.",
+    sendAgain: "Open the form again",
+    connectOn: "This phone is now connected to the test form.", connectOff: "This phone is no longer connected to a form.",
+    connectBad: "That form link did not work. Nothing was changed.",
     savedTitle: "Saved",
     normalRange: "Normal range",
     normalTop: "Top: {lowTop} to {normalTopMax}", normalBottom: "Bottom: {lowBottom} to {normalBottomMax}",

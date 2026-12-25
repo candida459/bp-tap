@@ -142,3 +142,6 @@ h1,h2,legend,caption{letter-spacing:-.01em}
 .ready{display:flex;align-items:center;gap:.6rem;margin:.6rem 0;padding:.8rem;background:var(--good);border-radius:14px;font-weight:600;line-height:1.3}
 [data-screen=setup] .homebtn{visibility:hidden}
 .who-field .err:not(:empty){margin-top:.5rem}
+/* test form: once sending is offered it is the main button, the others step back */
+.send{border:3px solid var(--ink);border-radius:var(--r);padding:1rem;margin-bottom:.4rem}.send p{margin-bottom:.8rem;font-weight:600}
+.send~.big{background:none;color:inherit;border-color:currentColor}

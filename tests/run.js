@@ -9,7 +9,8 @@ const server = http.createServer((q, s) => {
 });
 const SIZES = { "Fold 1 folded": [280, 653], "small iPhone": [320, 568], "Fold folded": [344, 882], Android: [360, 780], iPhone: [390, 844], "Fold open": [673, 841], "Fold open wide": [884, 1104], sideways: [667, 375] };
 let n = 0, failed = 0;
-const queue = [], test = (name, fn) => queue.push([name, fn]);
+// ONLY="layout" runs just the matching tests, SKIP="layout" the rest: run both at once to save time
+const { ONLY, SKIP } = process.env, queue = [], test = (name, fn) => { if ((!ONLY || RegExp(ONLY).test(name) || /^no script/.test(name)) && !(SKIP && RegExp(SKIP).test(name))) queue.push([name, fn]); };
 const runOne = async ([name, fn]) => { n++; try { await fn(); console.log("ok   " + name); } catch (e) { failed++; console.log("FAIL " + name + "\n     " + e.message.split("\n").slice(0, 6).join("\n     ")); } };
 
 server.listen(0, async () => {
@@ -50,6 +51,19 @@ server.listen(0, async () => {
     await p.fill("#su-name", "Test Person"); await p.fill("#su-birth", "01/31/1950"); await p.check("#agree"); await p.click("#setup .big"); await p.waitForSelector("#top"); assert(/card is ready/.test(await main(p)));
     const again = await p.context().newPage(); await again.goto(URL); await again.waitForSelector("#top"); assert(!/card is ready/.test(await main(again)));
     await again.evaluate(() => location.hash = "doctor"); await again.waitForSelector(".doc"); assert(/Test Person, born 01\/31\/1950/.test(await main(again))); await again.click("#reset"); await again.waitForSelector("#setup"); assert(!/Test Person/.test(await again.evaluate(() => JSON.stringify(localStorage)))); await again.fill("#su-name", "<i>A</i>"); await again.fill("#su-birth", "1/5/1950"); await again.check("#agree"); await again.click("#setup .big"); await again.waitForSelector("#top"); await again.evaluate(() => location.hash = "doctor"); await again.waitForSelector(".doc"); assert(/<i>A<\/i>, born/.test(await main(again))); await again.evaluate(() => location.hash = "setup"); await again.waitForTimeout(100); assert(await again.isVisible("#top"));
+  });
+
+  /* ---- test form connection (made-up link) ---- */
+  const FORM = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=FAKE&ra=Pat%20Test%20&rb=01%2F31%2F1950&rc=128&rd=78&re=72";
+  test("a connected phone opens the form filled in with this reading", async () => {
+    const p = await open(); await type(p, 118, 76); await p.waitForSelector(".msg"); assert.equal(await p.locator("#send").count(), 0);
+    await p.evaluate(f => location.hash = "connect=" + encodeURIComponent(f), FORM); await p.waitForSelector("#top"); assert(/now connected/.test(await p.innerText("#status"))); assert(!p.url().includes("FAKE"));
+    await p.evaluate(() => { const s = JSON.parse(localStorage["bp-tap-demo"]); s.who.name = "A & B=C#"; localStorage["bp-tap-demo"] = JSON.stringify(s); }); await p.reload();
+    await type(p, 187, 101); await p.waitForSelector("#send"); const s = await main(p); assert(s.indexOf("Call 911 now") < s.indexOf("Send to my clinic"));
+    const q = new globalThis.URL(await p.getAttribute("#send", "href")); assert.equal(q.host, "forms.cloud.microsoft"); assert.deepEqual([...q.searchParams], [["id", "FAKE"], ["ra", "A & B=C#"], ["rb", "01/31/1950"], ["rc", "187"], ["rd", "101"]]);
+    await p.context().route("https://forms.cloud.microsoft/**", x => x.fulfill({ body: "ok" })); await p.waitForTimeout(700); const [f] = await Promise.all([p.context().waitForEvent("page"), p.click("#send")]); await f.waitForLoadState(); assert(/rc=187/.test(f.url())); assert(/Did you tap Submit/.test(await main(p))); await p.reload(); assert(/Did you tap Submit/.test(await main(p)));
+    for (const bad of ["https://example.com/?id=1", "nonsense", FORM.replace("https", "http"), FORM.replace("&rc=128", "")]) { await p.evaluate(f => location.hash = "connect=" + encodeURIComponent(f), bad); await p.waitForFunction(() => /did not work/.test(document.querySelector("#status").textContent)); await p.reload(); }
+    await type(p, 118, 76); await p.waitForSelector("#send"); await p.evaluate(() => location.hash = "connect=off"); await p.waitForSelector("#top"); await type(p, 118, 76); await p.waitForSelector(".msg"); assert.equal(await p.locator("#send").count(), 0);
   });
 
   /* ---- entry checks ---- */
@@ -124,7 +138,7 @@ server.listen(0, async () => {
     await look("setup"); await p.click("#setup .big"); await look("setup-error"); await p.fill("#su-name", "Test Person"); await p.fill("#su-birth", "01/31/1950"); await p.check("#agree"); await p.click("#setup .big"); await p.waitForSelector("#top");
     await look("home"); await p.click("#log .big"); await look("errors");
     for (const [a, b, s] of [[118, 74, "good"], [134, 84, "okay"], [150, 94, "bad"], [84, 56, "low"], [188, 122, "veryhigh"]]) { await type(p, a, b); await p.waitForSelector(".msg"); await look(s); await p.click(".homebtn"); await p.waitForSelector("#top"); }
-    await type(p, 250, 140); await look("ask"); await p.click("dialog .second"); await p.fill("#top", ""); await p.fill("#bottom", "");
+    await type(p, 250, 140); await look("ask"); await p.click("dialog .second"); await p.evaluate(f => location.hash = "connect=" + encodeURIComponent(f), FORM); await p.waitForTimeout(100); await type(p, 118, 74); await p.waitForSelector("#send"); await look("send"); await p.click(".homebtn"); await p.waitForSelector("#top");
     for (const h of ["readings", "doctor", "refill"]) { await p.evaluate(h => location.hash = h, h); await p.waitForSelector(".v-" + h); await look(h); }
     assert(!bad.length, bad.join("\n"));
   }));

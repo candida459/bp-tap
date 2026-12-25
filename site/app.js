@@ -38,6 +38,30 @@
     catch { storageOk = false; }
   }
 
+  /* ---------- test connection to a form ----------
+     Opening the page once with #connect=<pre-filled form link> stores that link on this phone only.
+     The link is never kept in this public project. The page sends nothing itself: it opens the form
+     already filled in, and the person taps Submit. #connect=off removes it. Made-up data only. */
+  const FORM_KEY = S.storageKey + "-form", SAMPLE = { "Pat Test": "name", "01/31/1950": "birth", 128: "top", 78: "bottom", 72: "pulse" };
+  let formLink = null;
+  try { formLink = JSON.parse(localStorage.getItem(FORM_KEY)); } catch { /* none, or storage is blocked */ }
+  function connect() {
+    const m = location.hash.match(/^#connect=(.*)$/); if (!m) return "";
+    history.replaceState(null, "", location.pathname + location.search);
+    let made = null;
+    try {
+      const u = new URL(decodeURIComponent(m[1])), slots = {};
+      for (const [k, v] of u.searchParams) if (SAMPLE[v.trim()]) slots[SAMPLE[v.trim()]] = k;
+      if (u.protocol === "https:" && ["forms.cloud.microsoft", "forms.office.com"].includes(u.host) && u.searchParams.get("id") && ["name", "birth", "top", "bottom", "pulse"].every(k => slots[k])) made = { base: u.origin + u.pathname, id: u.searchParams.get("id"), slots };
+    } catch { /* not a link */ }
+    if (!made && m[1] !== "off") return T.connectBad;
+    formLink = made;
+    try { made ? localStorage.setItem(FORM_KEY, JSON.stringify(made)) : localStorage.removeItem(FORM_KEY); } catch { /* works until the page is closed */ }
+    return made ? T.connectOn : T.connectOff;
+  }
+  const formUrl = r => { const w = load().who || {}, v = { ...w, top: r.top, bottom: r.bottom, pulse: r.pulse };
+    return `${formLink.base}?id=${encodeURIComponent(formLink.id)}` + Object.entries(formLink.slots).filter(([k]) => v[k]).map(([k, q]) => `&${q}=${encodeURIComponent(v[k])}`).join(""); };
+
   /* ---------- readings ---------- */
   const when = r => {
     if (r.at) return new Date(r.at);
@@ -197,8 +221,9 @@ const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}<
         <p class="meta">${esc(dayName(when(r)))}, ${esc(fTime.format(when(r)))}${r.pulse ? ". " + t("pulseIs", { n: r.pulse }) : ""}</p>${m.emergency ? "" : normal}</div>
         ${m.note ? `<p class="note">${esc(m.note)}</p>` : ""}${emergency(m)}${m.calm ? `<section class="calm"><h2>${esc(m.calmTitle)}</h2><p>${esc(fill(m.calm))}</p></section>` : ""}
         ${extra.map(x => `<p class="body">${esc(fill(x, { pulse: r.pulse }))}</p>`).join("")}${m.call ? callBlock() : ""}${m.emergency ? normal : ""}
-        <div class="acts">${m.emergency ? `<a class="big" href="#">${t("logSecond")}</a><a class="second" href="#readings">${t("seeReadings")}</a>` : `<a class="big" href="#readings">${t("seeReadings")}</a><a class="second" href="#">${t("logSecond")}</a>`}
-        <button class="quiet" data-del="${esc(r.id)}">${t("deleteThis")}</button></div></div>` };
+        <div class="acts">${formLink ? `<section class="send"><p id="sendSay">${t(r.opened ? "sendCheck" : "sendBody")}</p><a class="big" id="send" target="_blank" rel="noopener noreferrer" href="${esc(formUrl(r))}">${t(r.opened ? "sendAgain" : "send")}</a></section>` : ""}${m.emergency ? `<a class="big" href="#">${t("logSecond")}</a><a class="second" href="#readings">${t("seeReadings")}</a>` : `<a class="big" href="#readings">${t("seeReadings")}</a><a class="second" href="#">${t("logSecond")}</a>`}
+        <button class="quiet" data-del="${esc(r.id)}">${t("deleteThis")}</button></div></div>`,
+        after() { if ($("send")) $("send").onclick = () => { const st = load(), x = st.items.find(i => i.id === r.id); if (x) { x.opened = true; store(); } $("sendSay").textContent = T.sendCheck; $("send").textContent = T.sendAgain; }; } };
     },
     readings() {
       const list = readings();
@@ -316,7 +341,7 @@ const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}<
   });
   /* tapping the refill button opens the email, and leaves the help screen behind it */
   document.addEventListener("click", e => { if (e.target.closest("[data-mail]") && location.hash !== "#refill") setTimeout(() => go("refill"), 400); });
-  addEventListener("hashchange", () => render());
+  addEventListener("hashchange", () => { const said = connect(); render(); if (said) toast(said); });
   /* another tab saved something, or the page was left open: show the newest without disturbing typing */
   function refresh() {
     if (document.visibilityState !== "visible" || $("ask").open) return;
@@ -326,5 +351,5 @@ const tag = (kind, icn, text) => `<span class="tag ${kind}">${icon(icn)}${text}<
   addEventListener("storage", refresh); addEventListener("pageshow", e => { if (e.persisted) refresh(); }); document.addEventListener("visibilitychange", refresh);
   let w = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== w && $("chart")) { w = innerWidth; chart($("chart")); } });
-  load(); render();
+  const said = connect(); load(); render(); if (said) toast(said);
 })();
